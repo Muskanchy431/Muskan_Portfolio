@@ -1,0 +1,191 @@
+export interface ManifestShot {
+  from: number;
+  to: number;
+  box: [number, number, number, number];
+  cx: number;
+}
+
+export interface Manifest {
+  w: number;
+  h: number;
+  count: number;
+  shots: ManifestShot[];
+}
+
+export interface ResolvedFrame {
+  img: HTMLImageElement;
+  shot: ManifestShot;
+  index: number;
+}
+
+type FrameListener = (loaded: number, total: number) => void;
+
+class FrameLoader {
+  manifest: Manifest | null = null;
+  images: (HTMLImageElement | null)[] = [];
+  loadedCount = 0;
+  totalCount = 0;
+  private dir = 'lg';
+  private started = false;
+  private listeners = new Set<FrameListener>();
+  private readyResolve: (() => void) | null = null;
+  private readyPromise: Promise<void>;
+  private readyFired = false;
+
+  constructor() {
+    this.readyPromise = new Promise<void>((res) => {
+      this.readyResolve = res;
+    });
+  }
+
+  subscribe(fn: FrameListener): () => void {
+    this.listeners.add(fn);
+    if (this.totalCount > 0) {
+      fn(this.loadedCount, this.totalCount);
+    }
+    return () => {
+      this.listeners.delete(fn);
+    };
+  }
+
+  private emit() {
+    for (const fn of this.listeners) {
+      fn(this.loadedCount, this.totalCount);
+    }
+    if (!this.readyFired && this.totalCount > 0) {
+      const quarter = Math.max(1, Math.ceil(this.totalCount / 4));
+      if (this.loadedCount >= quarter) {
+        this.readyFired = true;
+        this.readyResolve?.();
+      }
+    }
+  }
+
+  async init(): Promise<Manifest> {
+    if (this.started && this.manifest) {
+      return this.manifest;
+    }
+    this.started = true;
+    this.dir = window.innerWidth < 820 ? 'sm' : 'lg';
+
+    const res = await fetch('./frames/manifest.json');
+    if (!res.ok) {
+      throw new Error(`Failed to fetch frames manifest: ${res.status}`);
+    }
+    const manifest: Manifest = await res.json();
+    this.manifest = manifest;
+    this.totalCount = manifest.count;
+    this.images = new Array(manifest.count).fill(null);
+
+    const order = this.buildLoadOrder(manifest);
+    this.streamQueue(order);
+
+    return manifest;
+  }
+
+  waitForQuarter(): Promise<void> {
+    return this.readyPromise;
+  }
+
+  private buildLoadOrder(manifest: Manifest): number[] {
+    const seen = new Set<number>();
+    const order: number[] = [];
+
+    const push = (idx: number) => {
+      if (idx >= 0 && idx < manifest.count && !seen.has(idx)) {
+        seen.add(idx);
+        order.push(idx);
+      }
+    };
+
+    // Shot boundaries first
+    for (const shot of manifest.shots) {
+      push(shot.from);
+      push(shot.to);
+    }
+
+    // Stride order: 8 -> 4 -> 2 -> 1
+    for (const stride of [8, 4, 2, 1]) {
+      for (let i = 0; i < manifest.count; i += stride) {
+        push(i);
+      }
+    }
+
+    return order;
+  }
+
+  private streamQueue(order: number[]) {
+    let cursor = 0;
+    const concurrency = 6;
+
+    const loadOne = async (idx: number) => {
+      const img = new Image();
+      img.decoding = 'async';
+      const pad = String(idx).padStart(3, '0');
+      img.src = `./frames/${this.dir}/f${pad}.webp`;
+      try {
+        await img.decode();
+        this.images[idx] = img;
+      } catch {
+        // Fallback: check if naturalWidth loaded despite decode error
+        if (img.complete && img.naturalWidth > 0) {
+          this.images[idx] = img;
+        }
+      } finally {
+        this.loadedCount += 1;
+        this.emit();
+      }
+    };
+
+    const worker = async () => {
+      while (cursor < order.length) {
+        const idx = order[cursor++];
+        await loadOne(idx);
+      }
+    };
+
+    for (let i = 0; i < Math.min(concurrency, order.length); i++) {
+      void worker();
+    }
+  }
+
+  getShotForFrame(index: number): ManifestShot | null {
+    if (!this.manifest || this.manifest.shots.length === 0) return null;
+    const clamped = Math.max(0, Math.min(this.manifest.count - 1, Math.round(index)));
+    for (const shot of this.manifest.shots) {
+      if (clamped >= shot.from && clamped <= shot.to) {
+        return shot;
+      }
+    }
+    return this.manifest.shots[this.manifest.shots.length - 1];
+  }
+
+  getFrame(index: number, shotHint?: ManifestShot | null): ResolvedFrame | null {
+    if (!this.manifest) return null;
+    const shot = shotHint ?? this.getShotForFrame(index);
+    if (!shot) return null;
+
+    const clamped = Math.max(shot.from, Math.min(shot.to, index));
+    const direct = this.images[clamped];
+    if (direct) {
+      return { img: direct, shot, index: clamped };
+    }
+
+    // Fallback to nearest loaded frame in the same shot
+    const maxSpan = Math.max(clamped - shot.from, shot.to - clamped);
+    for (let d = 1; d <= maxSpan; d++) {
+      const left = clamped - d;
+      if (left >= shot.from && this.images[left]) {
+        return { img: this.images[left]!, shot, index: left };
+      }
+      const right = clamped + d;
+      if (right <= shot.to && this.images[right]) {
+        return { img: this.images[right]!, shot, index: right };
+      }
+    }
+
+    return null;
+  }
+}
+
+export const frameLoader = new FrameLoader();
