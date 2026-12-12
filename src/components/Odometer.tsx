@@ -94,18 +94,22 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
     let dCounter = 0;
 
     return (
-      <span className={`odometer ${outline ? 'odometer--outline' : ''} ${className}`} aria-label={`${to}${suffix}`}>
+      <span className={`odometer ${outline ? 'odometer--outline' : ''} ${className}`} aria-label={`${to.toFixed(decimals)}${suffix}`}>
+        <span className="sr-only">
+          {to.toFixed(decimals)}
+          {suffix}
+        </span>
         {formattedChars.map((item, idx) => {
           if (!item.isDigit) {
             return (
-              <span key={`dot-${idx}`} className="odometer__sep">
+              <span key={`dot-${idx}`} className="odometer__sep" aria-hidden="true">
                 {item.char}
               </span>
             );
           }
           const myIdx = dCounter++;
           return (
-            <span key={`col-${idx}`} className="odometer__window">
+            <span key={`col-${idx}`} className="odometer__window" aria-hidden="true">
               <span
                 className="odometer__track"
                 ref={(el) => {
@@ -121,7 +125,11 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
             </span>
           );
         })}
-        {suffix && <span className="odometer__suffix">{suffix}</span>}
+        {suffix && (
+          <span className="odometer__suffix" aria-hidden="true">
+            {suffix}
+          </span>
+        )}
       </span>
     );
   }

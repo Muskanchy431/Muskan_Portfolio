@@ -47,6 +47,7 @@ export function Awards() {
       <div className="scene__sticky">
         <div className="scene__inner">
           <div ref={frontRef} className="awards-front">
+            <h2 className="sr-only">Proof Metrics &amp; Certifications</h2>
             <div className="section-label">
               <span className="section-label__num">(05)</span>
               <span> — {AWARDS.label}</span>
@@ -90,7 +91,7 @@ export function Awards() {
                             ✓
                           </span>
                         </div>
-                        <div className="cert-card__title">{cert.title}</div>
+                        <h3 className="cert-card__title">{cert.title}</h3>
                         <div className="mono cert-card__year">{cert.year}</div>
                       </div>
                       <div className="cert-card__face cert-card__face--back" aria-hidden="true">

@@ -83,6 +83,7 @@ export function About({ backRoot }: AboutProps) {
           <div className="scene__inner">
             <div ref={colRef} className="about-col">
               <div>
+                <h2 className="sr-only">About Muskan Chaudhary — Data &amp; Business Analyst</h2>
                 <div className="section-label">
                   <span className="section-label__num">(01)</span>
                   <span> — {ABOUT.label}</span>

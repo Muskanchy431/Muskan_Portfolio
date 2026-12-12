@@ -130,7 +130,7 @@ export function Journey({ backRoot }: JourneyProps) {
                         aria-hidden="true"
                       />
                       <div className="mono journey-item__year">{item.year}</div>
-                      <div className="journey-item__title">{item.title}</div>
+                      <h3 className="journey-item__title">{item.title}</h3>
                       <div className="journey-item__org">{item.org}</div>
                       <div className="mono journey-item__detail">{item.detail}</div>
                     </div>

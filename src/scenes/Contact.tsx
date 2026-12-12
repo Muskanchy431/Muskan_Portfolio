@@ -74,6 +74,7 @@ export function Contact({ backRoot }: ContactProps) {
         <div className="scene__sticky">
           <div className="scene__inner">
             <div ref={frontRef} className="contact-front">
+              <h2 className="sr-only">Contact Muskan Chaudhary</h2>
               <div className="contact-grid">
                 <div className="contact-email-col">
                   <div className="section-label section-label--light">

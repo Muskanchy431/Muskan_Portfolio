@@ -221,6 +221,11 @@ export function Skills({ backRoot, frontRoot }: SkillsProps) {
                   </span>
                 ))}
               </h2>
+              <ul className="sr-only" aria-label="Technical skills">
+                {SKILLS.items.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
             </div>
 
             <div ref={marqueeWrapRef} className="skills-marquee" aria-hidden="true">

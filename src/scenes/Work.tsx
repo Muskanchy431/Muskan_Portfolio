@@ -201,6 +201,7 @@ export function Work({ backRoot }: WorkProps) {
         <div className="scene__sticky">
           <div className="scene__inner">
             <div ref={frontRef} className="work-front">
+              <h2 className="sr-only">Selected Analytics Projects</h2>
               <div className="work-header">
                 <div className="section-label">
                   <span className="section-label__num">(02)</span>
@@ -229,7 +230,7 @@ export function Work({ backRoot }: WorkProps) {
                       <div className="mono work-card__cat">
                         <span className="is-red">{proj.num}</span> — {proj.category}
                       </div>
-                      <h2 className="work-card__title">{proj.title}</h2>
+                      <h3 className="work-card__title">{proj.title}</h3>
                       <p className="work-card__desc">{proj.description}</p>
                       <div className="work-card__chips">
                         {proj.chips.map((chip) => (
