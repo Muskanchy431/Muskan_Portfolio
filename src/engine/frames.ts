@@ -20,6 +20,50 @@ export interface ResolvedFrame {
 
 type FrameListener = (loaded: number, total: number) => void;
 
+function decodeImageSafe(src: string, timeoutMs = 6000): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok && img.naturalWidth > 0 ? img : null);
+    };
+
+    const timer = window.setTimeout(() => finish(false), timeoutMs);
+
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        const decTimer = window.setTimeout(() => finish(true), 1200);
+        img
+          .decode()
+          .then(() => {
+            clearTimeout(decTimer);
+            finish(true);
+          })
+          .catch(() => {
+            clearTimeout(decTimer);
+            finish(true);
+          });
+      } else {
+        finish(true);
+      }
+    };
+
+    img.onerror = () => finish(false);
+    img.src = src;
+
+    if (img.complete && img.naturalWidth > 0) {
+      finish(true);
+    }
+  });
+}
+
 class FrameLoader {
   manifest: Manifest | null = null;
   images: (HTMLImageElement | null)[] = [];
@@ -119,22 +163,18 @@ class FrameLoader {
     const concurrency = 6;
 
     const loadOne = async (idx: number) => {
-      const img = new Image();
-      img.decoding = 'async';
       const pad = String(idx).padStart(3, '0');
-      img.src = `./frames/${this.dir}/f${pad}.webp`;
-      try {
-        await img.decode();
-        this.images[idx] = img;
-      } catch {
-        // Fallback: check if naturalWidth loaded despite decode error
-        if (img.complete && img.naturalWidth > 0) {
-          this.images[idx] = img;
-        }
-      } finally {
-        this.loadedCount += 1;
-        this.emit();
+      const src = `./frames/${this.dir}/f${pad}.webp`;
+      let img = await decodeImageSafe(src, 5000);
+      if (!img) {
+        // Retry once with cache-bypass query in case browser reload locked a partial cache entry
+        img = await decodeImageSafe(`${src}?r=1`, 5000);
       }
+      if (img) {
+        this.images[idx] = img;
+      }
+      this.loadedCount += 1;
+      this.emit();
     };
 
     const worker = async () => {
