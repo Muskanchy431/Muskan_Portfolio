@@ -141,9 +141,11 @@ export function Preloader({ onComplete }: PreloaderProps) {
       .then(() => {
         if (cancelled || doneRef.current) return;
         doneRef.current = true;
+        unsub();
+        gsap.killTweensOf(numObj);
         gsap.to(numObj, {
           val: 100,
-          duration: 0.4,
+          duration: 0.35,
           ease: 'power2.out',
           onUpdate: updateText,
           onComplete: () => {

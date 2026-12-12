@@ -160,7 +160,7 @@ class FrameLoader {
 
   private streamQueue(order: number[]) {
     let cursor = 0;
-    const concurrency = 6;
+    const concurrency = 12;
 
     const loadOne = async (idx: number) => {
       const pad = String(idx).padStart(3, '0');
