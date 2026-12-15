@@ -74,7 +74,7 @@ export function Stage() {
 
       const isMobile = vw < 820;
       const scale = isMobile
-        ? Math.min((vh * 0.74) / 900, (vw * 1.05) / Math.max(1, bw))
+        ? Math.min((vh * 0.74 * p.k) / 900, (vw * 1.05) / Math.max(1, bw))
         : (vh * p.k) / 900;
 
       const useX = isMobile ? 0.5 : p.x;

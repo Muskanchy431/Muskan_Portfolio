@@ -409,9 +409,29 @@ export const AWARDS = {
 export const CONTACT = {
   label: 'Contact',
   headlineLines: ["LET'S", 'TALK'] as const,
+  availability: 'Open to Data Analyst, Business Analyst & Revenue/Commercial Analytics roles',
+  regions: {
+    india: {
+      id: 'india' as const,
+      label: 'India',
+      location: 'Bengaluru, Karnataka',
+      phoneDisplay: '+91 6360657171',
+      telHref: 'tel:+916360657171',
+      resumeUrl: './Muskan_Chaudhary_Resume_India.pdf',
+      resumeLabel: 'Résumé (India PDF)',
+    },
+    nepal: {
+      id: 'nepal' as const,
+      label: 'Nepal',
+      location: 'Jhapa, Nepal',
+      phoneDisplay: '+977 9810319499',
+      telHref: 'tel:+9779810319499',
+      resumeUrl: './Muskan_Chaudhary_Resume_Nepal.pdf',
+      resumeLabel: 'Résumé (Nepal PDF)',
+    },
+  },
   links: [
     { label: 'GitHub', url: PERSON.github, cursor: 'Open' },
     { label: 'LinkedIn', url: PERSON.linkedin, cursor: 'Open' },
-    { label: 'Résumé', url: PERSON.resume, cursor: 'PDF', download: true },
   ],
 };

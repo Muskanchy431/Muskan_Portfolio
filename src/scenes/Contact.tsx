@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CONTACT, PERSON } from '../data';
 import { director, easeOutCubic } from '../engine/director';
@@ -12,6 +12,18 @@ export function Contact({ backRoot }: ContactProps) {
   const backRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
+  const [region, setRegion] = useState<'india' | 'nepal'>('india');
+  const [copied, setCopied] = useState(false);
+
+  const activeRegion = CONTACT.regions[region];
+
+  const handleCopyEmail = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(PERSON.email).catch(() => {});
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
 
   useDirector((state) => {
     const s = state.scenes.contact;
@@ -81,15 +93,53 @@ export function Contact({ backRoot }: ContactProps) {
                     <span className="section-label__num is-white">(06)</span>
                     <span> — {CONTACT.label}</span>
                   </div>
-                  <a
-                    href={`mailto:${PERSON.email}`}
-                    className="contact-email"
-                    data-cursor="Write"
-                  >
-                    <span className="contact-email__local">{PERSON.emailLocal}</span>
-                    <span className="contact-email__domain">{PERSON.emailDomain}</span>
-                    <span className="contact-email__line" aria-hidden="true" />
-                  </a>
+
+                  <p className="contact-open mono">Open to roles · {CONTACT.availability}</p>
+
+                  <div className="contact-email-row">
+                    <a
+                      href={`mailto:${PERSON.email}`}
+                      className="contact-email"
+                      data-cursor="Write"
+                    >
+                      {PERSON.email}
+                      <span className="contact-email__line" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      className="contact-copy-btn mono"
+                      onClick={handleCopyEmail}
+                      aria-label="Copy email address"
+                    >
+                      {copied ? 'Copied ✓' : 'Copy'}
+                    </button>
+                  </div>
+
+                  <div className="contact-region-box">
+                    <div className="contact-toggle" role="group" aria-label="Select region">
+                      <button
+                        type="button"
+                        className={`contact-toggle__btn mono ${region === 'india' ? 'is-active' : ''}`}
+                        onClick={() => setRegion('india')}
+                      >
+                        India
+                      </button>
+                      <button
+                        type="button"
+                        className={`contact-toggle__btn mono ${region === 'nepal' ? 'is-active' : ''}`}
+                        onClick={() => setRegion('nepal')}
+                      >
+                        Nepal
+                      </button>
+                    </div>
+                    <div className="contact-region-meta mono">
+                      <span>{activeRegion.location}</span>
+                      <span aria-hidden="true">·</span>
+                      <a href={activeRegion.telHref} className="contact-phone-link">
+                        {activeRegion.phoneDisplay}
+                      </a>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="contact-links-col">
@@ -97,9 +147,8 @@ export function Contact({ backRoot }: ContactProps) {
                     <a
                       key={item.label}
                       href={item.url}
-                      target={item.download ? undefined : '_blank'}
-                      rel={item.download ? undefined : 'noreferrer'}
-                      download={item.download}
+                      target="_blank"
+                      rel="noreferrer"
                       className="contact-link-row"
                       data-cursor={item.cursor}
                     >
@@ -109,6 +158,18 @@ export function Contact({ backRoot }: ContactProps) {
                       </span>
                     </a>
                   ))}
+                  {/* TODO(Muskan): Place Muskan_Chaudhary_Resume_India.pdf and Muskan_Chaudhary_Resume_Nepal.pdf inside public/ */}
+                  <a
+                    href={activeRegion.resumeUrl}
+                    download
+                    className="contact-link-row"
+                    data-cursor="PDF"
+                  >
+                    <span>{activeRegion.resumeLabel}</span>
+                    <span className="contact-link-row__arrow" aria-hidden="true">
+                      ↓
+                    </span>
+                  </a>
                 </div>
               </div>
 
