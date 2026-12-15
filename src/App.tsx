@@ -21,6 +21,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a href="#hero" className="skip-link mono">
+        Skip to main content
+      </a>
       <div ref={setBackRoot} className="layer-back" aria-hidden="true" />
       <Stage />
       <div ref={setFrontRoot} className="layer-front" aria-hidden="true" />

@@ -23,6 +23,8 @@ export function Hero({ backRoot }: HeroProps) {
   const availRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
     const roleLines = roleLineRefs.current.filter(Boolean) as HTMLSpanElement[];
     if (roleLines.length) gsap.set(roleLines, { yPercent: 110 });
     if (eyebrowRef.current) gsap.set(eyebrowRef.current, { y: 18, opacity: 0 });
@@ -34,8 +36,9 @@ export function Hero({ backRoot }: HeroProps) {
 
   useEffect(() => {
     if (!backRoot) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const letters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
-    if (letters.length) {
+    if (letters.length && !reduceMotion) {
       gsap.set(letters, { yPercent: 115, rotateX: -80, transformOrigin: '50% 100%' });
     }
 

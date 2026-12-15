@@ -111,8 +111,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const doneRef = useRef(false);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const numObj = { val: 0 };
     let targetPct = 0;
+
+    const finishImmediately = () => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      if (rootRef.current) rootRef.current.style.display = 'none';
+      director.start();
+      window.dispatchEvent(new CustomEvent('portfolio:intro'));
+      onComplete();
+    };
+
+    if (reduceMotion) {
+      void frameLoader.init().then(() => frameLoader.waitForQuarter());
+      finishImmediately();
+      return;
+    }
 
     const updateText = () => {
       if (countRef.current) {
@@ -121,17 +137,15 @@ export function Preloader({ onComplete }: PreloaderProps) {
       }
     };
 
-    const unsub = frameLoader.subscribe((loaded, total) => {
-      if (total > 0) {
-        const quarter = Math.max(1, Math.ceil(total / 4));
-        targetPct = Math.min(100, (loaded / quarter) * 100);
-        gsap.to(numObj, {
-          val: targetPct,
-          duration: 0.35,
-          ease: 'power2.out',
-          onUpdate: updateText,
-        });
-      }
+    const unsub = frameLoader.subscribe((loaded) => {
+      const targetFrames = 8;
+      targetPct = Math.min(100, (loaded / targetFrames) * 100);
+      gsap.to(numObj, {
+        val: targetPct,
+        duration: 0.2,
+        ease: 'power2.out',
+        onUpdate: updateText,
+      });
     });
 
     let cancelled = false;
@@ -145,11 +159,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
         gsap.killTweensOf(numObj);
         gsap.to(numObj, {
           val: 100,
-          duration: 0.35,
+          duration: 0.22,
           ease: 'power2.out',
           onUpdate: updateText,
           onComplete: () => {
             if (cancelled) return;
+            if (rootRef.current) rootRef.current.style.pointerEvents = 'none';
             const tl = gsap.timeline({
               onComplete: () => {
                 if (rootRef.current) rootRef.current.style.display = 'none';
@@ -159,24 +174,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
               },
             });
             tl.to([topLineRef.current, botLineRef.current, countRef.current], {
-              y: -36,
+              y: -28,
               opacity: 0,
-              duration: 0.45,
-              stagger: 0.04,
+              duration: 0.25,
+              stagger: 0.03,
               ease: 'power3.in',
             }).to(
               topRef.current,
               {
                 yPercent: -100,
-                duration: 1.2,
+                duration: 0.72,
                 ease: 'expo.inOut',
               },
-              '-=0.1'
+              '-=0.05'
             ).to(
               botRef.current,
               {
                 yPercent: 100,
-                duration: 1.2,
+                duration: 0.72,
                 ease: 'expo.inOut',
               },
               '<'
@@ -185,12 +200,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         });
       })
       .catch(() => {
-        if (!cancelled) {
-          if (rootRef.current) rootRef.current.style.display = 'none';
-          director.start();
-          window.dispatchEvent(new CustomEvent('portfolio:intro'));
-          onComplete();
-        }
+        if (!cancelled) finishImmediately();
       });
 
     return () => {

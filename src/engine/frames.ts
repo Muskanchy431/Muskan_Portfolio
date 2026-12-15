@@ -92,13 +92,19 @@ class FrameLoader {
     };
   }
 
+  private posterTargetCount = 8;
+
   private emit() {
     for (const fn of this.listeners) {
       fn(this.loadedCount, this.totalCount);
     }
     if (!this.readyFired && this.totalCount > 0) {
-      const quarter = Math.max(1, Math.ceil(this.totalCount / 4));
-      if (this.loadedCount >= quarter) {
+      // Unblock Hero immediately once poster frame f000 and shot boundaries are decoded
+      const threshold = Math.min(this.posterTargetCount, this.totalCount);
+      if (this.images[0] && this.loadedCount >= threshold) {
+        this.readyFired = true;
+        this.readyResolve?.();
+      } else if (this.loadedCount >= Math.max(1, Math.ceil(this.totalCount / 4))) {
         this.readyFired = true;
         this.readyResolve?.();
       }
@@ -159,15 +165,15 @@ class FrameLoader {
   }
 
   private streamQueue(order: number[]) {
-    let cursor = 0;
-    const concurrency = 12;
+    const manifestCount = this.manifest?.shots.length ?? 0;
+    const priorityCount = Math.min(order.length, Math.max(2, manifestCount * 2));
+    this.posterTargetCount = priorityCount;
 
     const loadOne = async (idx: number) => {
       const pad = String(idx).padStart(3, '0');
       const src = `./frames/${this.dir}/f${pad}.webp`;
       let img = await decodeImageSafe(src, 5000);
       if (!img) {
-        // Retry once with cache-bypass query in case browser reload locked a partial cache entry
         img = await decodeImageSafe(`${src}?r=1`, 5000);
       }
       if (img) {
@@ -177,16 +183,29 @@ class FrameLoader {
       this.emit();
     };
 
-    const worker = async () => {
-      while (cursor < order.length) {
-        const idx = order[cursor++];
-        await loadOne(idx);
+    const startLazyRemaining = () => {
+      let cursor = priorityCount;
+      const concurrency = this.dir === 'sm' ? 4 : 8;
+      const worker = async () => {
+        while (cursor < order.length) {
+          const idx = order[cursor++];
+          await loadOne(idx);
+        }
+      };
+      for (let i = 0; i < Math.min(concurrency, Math.max(0, order.length - priorityCount)); i++) {
+        void worker();
       }
     };
 
-    for (let i = 0; i < Math.min(concurrency, order.length); i++) {
-      void worker();
-    }
+    // Load poster + shot boundary frames immediately, then lazy-stream remaining frames in background
+    Promise.all(order.slice(0, priorityCount).map((idx) => loadOne(idx))).then(() => {
+      const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+      if (typeof idle === 'function') {
+        idle(startLazyRemaining, { timeout: 600 });
+      } else {
+        window.setTimeout(startLazyRemaining, 120);
+      }
+    });
   }
 
   getShotForFrame(index: number): ManifestShot | null {

@@ -10,6 +10,7 @@ export function TiltCard({ children, className = '' }: TiltCardProps) {
   const glareRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
