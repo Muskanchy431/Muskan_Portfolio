@@ -965,6 +965,49 @@ button {
   width: fit-content;
 }
 
+.work-card__link--sm {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 0, 0, 0.35);
+  background: rgba(184, 0, 0, 0.04);
+}
+
+.work-extra-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.work-card__right.is-shot {
+  padding: 12px;
+  background: #141414;
+}
+
+.work-shot {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.work-shot__img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.work-shot__cap {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: center;
+}
+
 .work-card__coming {
   display: inline-block;
   font-size: 11px;

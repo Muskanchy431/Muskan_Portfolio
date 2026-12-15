@@ -8,7 +8,7 @@ interface WorkProps {
   backRoot: HTMLElement | null;
 }
 
-function ProjectMock({ type }: { type: ProjectItem['mockType'] }) {
+function ProjectMock({ type }: { type: ProjectItem['mockType'] | 'prodigy' }) {
   if (type === 'gauge') {
     return (
       <div className="mock-panel mock-panel--gauge" aria-hidden="true">
@@ -140,6 +140,26 @@ function ProjectMock({ type }: { type: ProjectItem['mockType'] }) {
     );
   }
 
+  if (type === 'prodigy') {
+    return (
+      <div className="mock-panel mock-panel--chat" aria-hidden="true">
+        <div className="mock-panel__top mono">ILLUSTRATIVE · PRODIGY INTERNSHIP TASKS</div>
+        <div className="mock-chat">
+          <div className="mock-bubble mock-bubble--user">
+            4 GitHub Task Repos · July–August 2025
+          </div>
+          <div className="mock-bubble mock-bubble--ai">
+            <span className="mono mock-bubble__tag">VERIFIED FINDINGS · LEAKAGE AUDITS</span>
+            Bank (41K · 11.27% conv) · Tweets (75K) · Traffic (2,976) · Pop. (217)
+          </div>
+          <div className="mock-bubble mock-bubble--meta mono">
+            ★ LETTER OF RECOMMENDATION · MANAGER
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mock-panel mock-panel--chat" aria-hidden="true">
       <div className="mock-panel__top mono">ILLUSTRATIVE · PYODIDE + SQL WORKBENCH</div>
@@ -181,7 +201,6 @@ function mapWorkDwell(p: number, totalCards: number): number {
   const idx = Math.min(totalCards - 1, Math.floor(p / seg));
   if (idx >= totalCards - 1) return totalCards - 1;
   const local = (p - idx * seg) / seg;
-  // Hold first 56% of each segment on the card, transition cleanly during last 44%
   if (local <= 0.56) return idx;
   return idx + easeInOutSine(clamp01((local - 0.56) / 0.44));
 }
@@ -470,20 +489,51 @@ export function Work({ backRoot }: WorkProps) {
                               </span>
                             ))}
                           </div>
-                          <a
-                            href={cs.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="work-card__link"
-                            data-cursor="Open"
-                          >
-                            {cs.linkLabel}
-                          </a>
+                          {cs.extraLinks && cs.extraLinks.length > 0 ? (
+                            <div className="work-extra-links">
+                              {cs.extraLinks.map((lnk) => (
+                                <a
+                                  key={lnk.label}
+                                  href={lnk.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="work-card__link work-card__link--sm"
+                                  data-cursor="Open"
+                                >
+                                  {lnk.label}
+                                </a>
+                              ))}
+                            </div>
+                          ) : (
+                            <a
+                              href={cs.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="work-card__link"
+                              data-cursor="Open"
+                            >
+                              {cs.linkLabel}
+                            </a>
+                          )}
                         </div>
                       </div>
 
-                      <div className="work-card__right">
-                        <ProjectMock type={cs.mockType} />
+                      <div className={`work-card__right ${cs.image ? 'is-shot' : ''}`}>
+                        {cs.image ? (
+                          <figure className="work-shot">
+                            <img
+                              src={cs.image}
+                              alt={cs.imageAlt || cs.title}
+                              loading="lazy"
+                              className="work-shot__img"
+                            />
+                            <figcaption className="mono work-shot__cap">
+                              Power BI Dashboard · Repo Export
+                            </figcaption>
+                          </figure>
+                        ) : (
+                          <ProjectMock type={cs.mockType} />
+                        )}
                       </div>
                     </article>
                   );

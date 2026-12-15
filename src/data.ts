@@ -39,7 +39,7 @@ export interface CaseStudyItem {
   imageAlt?: string;
   illustrativeLabel?: string;
   extraLinks?: { label: string; url: string }[];
-  mockType: 'gauge' | 'heatmap' | 'chat';
+  mockType: 'gauge' | 'heatmap' | 'chat' | 'prodigy';
 }
 
 export interface JourneyItem {
@@ -193,37 +193,74 @@ export const WORK: {
   caseStudies: [
     {
       num: '01',
-      category: 'Product & SaaS Analytics',
+      category: 'Product & SaaS Analytics · Flagship',
       title: 'Product Analytics & SaaS Growth Analysis',
-      question: 'Where do users convert, drop off, leak revenue, and churn across the lifecycle?',
+      question: 'Where do users drop off, leak revenue, and churn across the SaaS lifecycle?',
       found:
-        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65%).',
+        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65% at 0 tickets).',
       rootCause:
-        'Post-dashboard project-creation friction stalls activation and unresolved ticket volume predicts churn before subscription billing fails.',
+        'Activation stalls between dashboard entry and project creation, while unresolved ticket clusters signal churn well before billing fails.',
       recommendation:
-        'Fix the dashboard-to-project setup gap, retry $1.27M pending/failed payments, and escalate accounts hitting 2+ tickets.',
+        'Streamline first-project onboarding, automate recovery on $1.27M pending/failed payments, and route 2+ ticket accounts to proactive support.',
       chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
       url: 'https://github.com/Muskanchy431/product-analytics-and-saas-growth',
       linkLabel: 'View on GitHub ↗',
-      illustrativeLabel: 'Illustrative summary',
+      image: './case-studies/saas-overview.png',
+      imageAlt: 'Product Analytics and SaaS Growth Power BI Executive Overview dashboard screenshot',
       mockType: 'gauge',
     },
     {
       num: '02',
-      category: 'Commercial & Margin BI',
+      category: 'Commercial & Margin BI · Flagship',
       title: 'E-Commerce Revenue Decline & Profitability',
-      question: 'What drove the 12% 2025 revenue drop ($0.81M to $0.71M) and profit fall ($289K to $252K)?',
+      question: 'What caused the 12% 2025 revenue drop ($0.81M to $0.71M) and 13% profit fall ($289K to $252K)?',
       found:
-        'Across 7 relational tables (20K customers, 33.6K orders, 120K sessions, 761K events): active buyers fell 14.1% and orders fell 15.5% while AOV rose (~$141 to ~$146); 20% discounts yielded 19.4% margin vs 35.5% at 0% discount.',
+        'Across 7 relational tables (20K customers, 33.6K orders, 120K sessions, 761K events): active buyers fell 14.1% and orders fell 15.5% while AOV rose (~$141 to ~$146); 20% discounts yielded 19.4% margin vs 35.5% at 0%.',
       rootCause:
-        'Broad buyer-volume loss across all categories and pre-checkout cart drop-off—not ticket pricing—drove decline while blanket 20% discounts compressed margin.',
+        'Volume loss in active buyers across all categories and pre-checkout cart friction drove decline—not pricing—while blanket 20% discounting cut margins.',
       recommendation:
-        'Shift budget from blanket discounting toward lapsed-buyer reactivation and checkout friction reduction.',
-      chips: ['Python', 'Power BI', 'MySQL', 'DAX'],
+        'Shift spend from blanket discounting toward lapsed-buyer reactivation and checkout friction fixes.',
+      chips: ['Python', 'Power BI', 'Power Query', 'MySQL'],
       url: 'https://github.com/Muskanchy431/ecommerce-revenue-decline-profitability',
       linkLabel: 'View on GitHub ↗',
-      illustrativeLabel: 'Illustrative summary',
+      image: './case-studies/ecommerce-root-cause.png',
+      imageAlt: 'E-Commerce Revenue Decline Power BI Root Cause Analysis dashboard screenshot',
       mockType: 'heatmap',
+    },
+    {
+      num: '03',
+      category: 'Data Science Internship · Prodigy InfoTech',
+      title: 'Internship Case Studies (4 Repositories)',
+      question: 'What targeting, sentiment, traffic, and growth decisions emerge across four business datasets?',
+      found:
+        'Bank conversion 11.27% across 41K contacts (cellular 14.7% vs tel 5.2%); 75K tweets (30.2% negative); 2,976 traffic intervals (rush 181/15m); 217 countries separated from aggregates (3.02B to 8.14B).',
+      rootCause:
+        'Leakage checks reshaped findings: dropping call duration cut Decision Tree recall from 0.52 to 0.25, and traffic labels were derived circularly from vehicle totals.',
+      recommendation:
+        'Target cellular prior-responders and cap 11+ calls (3.1% conv.), strip aggregates before country ranking, and audit leakage first. Awarded Manager LOR.',
+      chips: ['Python', 'scikit-learn', 'Pandas', 'NLTK'],
+      url: 'https://github.com/Muskanchy431/Predictive-Marketing-Analytics-Customer-Conversion-Intelligence',
+      linkLabel: 'Primary Repo on GitHub ↗',
+      illustrativeLabel: 'Illustrative',
+      extraLinks: [
+        {
+          label: 'Population (217) ↗',
+          url: 'https://github.com/Muskanchy431/Global-Demographic-Trend-Analysis-Strategic-Insights-Dashboard',
+        },
+        {
+          label: 'Bank Tree (41K) ↗',
+          url: 'https://github.com/Muskanchy431/Predictive-Marketing-Analytics-Customer-Conversion-Intelligence',
+        },
+        {
+          label: 'Sentiment (75K) ↗',
+          url: 'https://github.com/Muskanchy431/Brand-Reputation-Analytics-using-Twitter-Sentiment-Modeling',
+        },
+        {
+          label: 'Traffic (2,976) ↗',
+          url: 'https://github.com/Muskanchy431/Urban-Traffic-Analytics-Operational-Decision-Intelligence',
+        },
+      ],
+      mockType: 'prodigy',
     },
   ],
 };
