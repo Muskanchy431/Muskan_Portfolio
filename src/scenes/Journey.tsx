@@ -45,22 +45,24 @@ export function Journey({ backRoot }: JourneyProps) {
       lineRef.current.style.strokeDashoffset = String((1 - lineP).toFixed(4));
     }
 
-    // Three items, newest at top (idx 0), reveal from bottom (idx 2 -> 1 -> 0)
+    // Three items, newest at top (idx 0), reveal swiftly from bottom up without clipping
     const count = JOURNEY.items.length;
     for (let i = 0; i < count; i++) {
       const orderFromBottom = count - 1 - i; // 0 for bottom item, 2 for top item
-      const start = orderFromBottom * 0.22;
-      const itemP = easeOutCubic(Math.max(0, Math.min(1, (s.p - start + 0.18) / 0.42)));
+      const start = orderFromBottom * 0.14;
+      const itemP = easeOutCubic(
+        Math.max(0, Math.min(1, (s.enter * 0.45 + s.p * 0.95 - start + 0.12) / 0.36))
+      );
       const itemEl = itemRefs.current[i];
       const nodeEl = nodeRefs.current[i];
       if (itemEl) {
-        const ry = (1 - itemP) * -55;
+        const ry = (1 - itemP) * -45;
         itemEl.style.opacity = itemP.toFixed(3);
-        itemEl.style.transform = `perspective(900px) rotateY(${ry.toFixed(2)}deg) translate3d(0, ${((1 - itemP) * 18).toFixed(1)}px, 0)`;
+        itemEl.style.transform = `perspective(900px) rotateY(${ry.toFixed(2)}deg) translate3d(0, ${((1 - itemP) * 14).toFixed(1)}px, 0)`;
       }
       if (nodeEl) {
         const nodeThreshold = orderFromBottom / Math.max(1, count - 1);
-        const active = lineP >= nodeThreshold * 0.92;
+        const active = lineP >= nodeThreshold * 0.85;
         nodeEl.classList.toggle('is-active', active);
       }
     }

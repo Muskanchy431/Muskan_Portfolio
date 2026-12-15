@@ -265,6 +265,7 @@ export const WORK: {
   ],
 };
 
+// TODO(Muskan): Confirm whether "SQL & BI Foundations — Analytics Labs (2023)" or "Data & Revenue Analytics Track" should be restored; removed because neither is on your résumé.
 export const JOURNEY = {
   label: 'Journey',
   titleLines: ['LEARNING', 'OUT LOUD.'] as const,
@@ -272,22 +273,22 @@ export const JOURNEY = {
   endYear: 2026,
   items: [
     {
-      year: '2026',
-      title: 'BCA CYBERSECURITY',
+      year: '2026 · 2023–2026',
+      title: 'BCA (CYBERSECURITY)',
       org: 'Jain (Deemed-to-be University), Bengaluru',
-      detail: 'CGPA 8.47 / 10 · Data & Revenue Analytics Track',
+      detail: 'CGPA 8.47 / 10',
     },
     {
-      year: '2025',
+      year: '2025 · JULY – AUG',
       title: 'DATA SCIENCE INTERN',
       org: 'Prodigy InfoTech',
-      detail: '4 Python case studies · Letter of Recommendation',
+      detail: '4 Python case studies (217 countries, 41K bank, 75K tweets, 2,976 traffic) · Manager Letter of Recommendation',
     },
     {
-      year: '2023',
-      title: 'SQL & BI FOUNDATIONS',
-      org: 'Jain University · Analytics Labs',
-      detail: 'PostgreSQL, Power BI & Commercial Modeling',
+      year: 'CERTIFICATIONS',
+      title: 'CREDENTIALS & SIMULATIONS',
+      org: 'Google · Forage · EC-Council',
+      detail: 'Google Data Analytics Certificate · Forage job simulations (Deloitte Australia & Tata Group GenAI) · Certified Ethical Hacker (CEH)',
     },
   ] as JourneyItem[],
 };
