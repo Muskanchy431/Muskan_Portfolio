@@ -323,7 +323,7 @@ export function Work({ backRoot }: WorkProps) {
                     <span className="section-label__num">(02)</span>
                     <span> — {WORK.label}</span>
                   </div>
-                  <div className="work-subtabs" role="tablist" aria-label="Work sections">
+                  <div className="work-subtabs" role="group" aria-label="Work sections">
                     <button
                       ref={(el) => {
                         subTabRefs.current[0] = el;

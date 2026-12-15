@@ -92,19 +92,16 @@ class FrameLoader {
     };
   }
 
-  private posterTargetCount = 8;
-
   private emit() {
     for (const fn of this.listeners) {
       fn(this.loadedCount, this.totalCount);
     }
     if (!this.readyFired && this.totalCount > 0) {
-      // Unblock Hero immediately once poster frame f000 and shot boundaries are decoded
-      const threshold = Math.min(this.posterTargetCount, this.totalCount);
-      if (this.images[0] && this.loadedCount >= threshold) {
+      // Unblock Hero as soon as hero poster f000 decodes (rest stream in background)
+      if (this.images[0]) {
         this.readyFired = true;
         this.readyResolve?.();
-      } else if (this.loadedCount >= Math.max(1, Math.ceil(this.totalCount / 4))) {
+      } else if (this.loadedCount >= Math.min(4, this.totalCount)) {
         this.readyFired = true;
         this.readyResolve?.();
       }
@@ -167,7 +164,6 @@ class FrameLoader {
   private streamQueue(order: number[]) {
     const manifestCount = this.manifest?.shots.length ?? 0;
     const priorityCount = Math.min(order.length, Math.max(2, manifestCount * 2));
-    this.posterTargetCount = priorityCount;
 
     const loadOne = async (idx: number) => {
       const pad = String(idx).padStart(3, '0');

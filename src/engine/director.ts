@@ -176,10 +176,9 @@ class Director {
   }
 
   jumpTo(y: number) {
+    window.scrollTo(0, y);
     if (this.lenis) {
-      this.lenis.scrollTo(y, { immediate: true });
-    } else {
-      window.scrollTo(0, y);
+      this.lenis.scrollTo(y, { immediate: true, force: true });
     }
   }
 

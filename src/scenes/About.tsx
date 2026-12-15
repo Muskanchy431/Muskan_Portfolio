@@ -65,8 +65,8 @@ export function About({ backRoot }: AboutProps) {
       el.style.filter = 'none';
     }
 
-    // Odometers driven by scroll
-    const odoP = easeOutCubic(Math.max(0, Math.min(1, s.enter * 0.35 + s.p * 1.15)));
+    // Odometers driven by scroll, landing squarely on final values by p >= 0.25
+    const odoP = easeOutCubic(Math.max(0, Math.min(1, s.enter * 0.55 + s.p * 2.2)));
     for (let i = 0; i < ABOUT.stats.length; i++) {
       odoRefs.current[i]?.setProgress(odoP);
     }
@@ -81,7 +81,7 @@ export function About({ backRoot }: AboutProps) {
         <div className="scene__sticky">
           <div className="scene__inner">
             <div ref={colRef} className="about-col">
-              <div>
+              <div className="about-text-panel">
                 <h2 className="sr-only">About Muskan Chaudhary — Data &amp; Business Analyst</h2>
                 <div className="section-label">
                   <span className="section-label__num">(01)</span>

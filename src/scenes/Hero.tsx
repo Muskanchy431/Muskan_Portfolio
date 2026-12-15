@@ -24,21 +24,30 @@ export function Hero({ backRoot }: HeroProps) {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
+    const introAlreadyDone = Boolean(
+      (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone
+    );
+    if (reduceMotion || introAlreadyDone) return;
     const roleLines = roleLineRefs.current.filter(Boolean) as HTMLSpanElement[];
-    if (roleLines.length) gsap.set(roleLines, { yPercent: 110 });
-    if (eyebrowRef.current) gsap.set(eyebrowRef.current, { y: 18, opacity: 0 });
-    if (kickerRef.current) gsap.set(kickerRef.current, { y: 18, opacity: 0 });
-    if (descRef.current) gsap.set(descRef.current, { y: 20, opacity: 0 });
-    if (ctaRef.current) gsap.set(ctaRef.current, { y: 20, opacity: 0 });
-    if (availRef.current) gsap.set(availRef.current, { y: 16, opacity: 0 });
+    if (roleLines.length) gsap.set(roleLines, { yPercent: 105 });
+    const targets = [
+      eyebrowRef.current,
+      kickerRef.current,
+      descRef.current,
+      ctaRef.current,
+      availRef.current,
+    ].filter(Boolean);
+    if (targets.length) gsap.set(targets, { y: 14 });
   }, []);
 
   useEffect(() => {
     if (!backRoot) return;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const introAlreadyDone = Boolean(
+      (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone
+    );
     const letters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
-    if (letters.length && !reduceMotion) {
+    if (letters.length && !reduceMotion && !introAlreadyDone) {
       gsap.set(letters, { yPercent: 115, rotateX: -80, transformOrigin: '50% 100%' });
     }
 
@@ -49,18 +58,18 @@ export function Hero({ backRoot }: HeroProps) {
         gsap.to(curLetters, {
           yPercent: 0,
           rotateX: 0,
-          duration: 1.6,
-          stagger: 0.07,
+          duration: 1.0,
+          stagger: 0.05,
           ease: 'expo.out',
         });
       }
       if (roleLines.length) {
         gsap.to(roleLines, {
           yPercent: 0,
-          duration: 1.4,
-          stagger: 0.1,
+          duration: 0.9,
+          stagger: 0.07,
           ease: 'expo.out',
-          delay: 0.15,
+          delay: 0.05,
         });
       }
       const targets = [
@@ -74,14 +83,17 @@ export function Hero({ backRoot }: HeroProps) {
         gsap.to(targets, {
           y: 0,
           opacity: 1,
-          duration: 1.1,
-          stagger: 0.08,
+          duration: 0.7,
+          stagger: 0.04,
           ease: 'expo.out',
-          delay: 0.25,
+          delay: 0.08,
         });
       }
     };
 
+    if (introAlreadyDone) {
+      runIntro();
+    }
     window.addEventListener('portfolio:intro', runIntro);
     return () => window.removeEventListener('portfolio:intro', runIntro);
   }, [backRoot]);

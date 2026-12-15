@@ -120,6 +120,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       doneRef.current = true;
       if (rootRef.current) rootRef.current.style.display = 'none';
       director.start();
+      (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone = true;
       window.dispatchEvent(new CustomEvent('portfolio:intro'));
       onComplete();
     };
@@ -138,20 +139,19 @@ export function Preloader({ onComplete }: PreloaderProps) {
     };
 
     const unsub = frameLoader.subscribe((loaded) => {
-      const targetFrames = 8;
+      const targetFrames = 4;
       targetPct = Math.min(100, (loaded / targetFrames) * 100);
       gsap.to(numObj, {
         val: targetPct,
-        duration: 0.2,
+        duration: 0.16,
         ease: 'power2.out',
         onUpdate: updateText,
       });
     });
 
     let cancelled = false;
-    frameLoader
-      .init()
-      .then(() => frameLoader.waitForQuarter())
+    const posterCap = new Promise<void>((res) => window.setTimeout(res, 1100));
+    Promise.race([frameLoader.init().then(() => frameLoader.waitForQuarter()), posterCap])
       .then(() => {
         if (cancelled || doneRef.current) return;
         doneRef.current = true;
@@ -159,7 +159,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         gsap.killTweensOf(numObj);
         gsap.to(numObj, {
           val: 100,
-          duration: 0.22,
+          duration: 0.16,
           ease: 'power2.out',
           onUpdate: updateText,
           onComplete: () => {
@@ -169,29 +169,30 @@ export function Preloader({ onComplete }: PreloaderProps) {
               onComplete: () => {
                 if (rootRef.current) rootRef.current.style.display = 'none';
                 director.start();
+                (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone = true;
                 window.dispatchEvent(new CustomEvent('portfolio:intro'));
                 onComplete();
               },
             });
             tl.to([topLineRef.current, botLineRef.current, countRef.current], {
-              y: -28,
+              y: -24,
               opacity: 0,
-              duration: 0.25,
-              stagger: 0.03,
+              duration: 0.18,
+              stagger: 0.02,
               ease: 'power3.in',
             }).to(
               topRef.current,
               {
                 yPercent: -100,
-                duration: 0.72,
+                duration: 0.55,
                 ease: 'expo.inOut',
               },
-              '-=0.05'
+              '-=0.04'
             ).to(
               botRef.current,
               {
                 yPercent: 100,
-                duration: 0.72,
+                duration: 0.55,
                 ease: 'expo.inOut',
               },
               '<'

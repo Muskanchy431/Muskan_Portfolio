@@ -75,13 +75,15 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
             const frac = Math.max(0, pos - whole);
 
             let offsetDigit: number;
-            if (item.isLowest) {
+            if (p >= 0.999) {
+              offsetDigit = whole % 10;
+            } else if (item.isLowest) {
               // Lowest digit snaps cleanly with smoothstep 0.55..1
               const snap = frac < 0.55 ? 0 : smoothstep(0.55, 1.0, frac);
               offsetDigit = (whole % 10) + snap;
             } else {
-              // Mechanical carry: rolls when lower digits pass 0.55..1
-              const carry = frac < 0.55 ? 0 : smoothstep(0.55, 1.0, frac);
+              // Higher digits only begin rolling during the 9 -> 0 carry window
+              const carry = frac < 0.9 ? 0 : smoothstep(0.9, 1.0, frac);
               offsetDigit = (whole % 10) + carry;
             }
 
