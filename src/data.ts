@@ -293,10 +293,57 @@ export const JOURNEY = {
   ] as JourneyItem[],
 };
 
+export interface SkillGroup {
+  category: string;
+  items: string[];
+}
+
+// TODO(Muskan): Confirm whether advanced SQL techniques (e.g., CTEs, window functions, stored procedures) should be listed under Programming & Databases; excluded until confirmed.
 export const SKILLS = {
   label: 'Toolkit',
   titleLines: ['EVERYTHING', 'IN ORBIT.'] as const,
-  items: [
+  groups: [
+    {
+      category: 'Analysis',
+      items: [
+        'Revenue & Margin Analysis',
+        'Pricing & Discount Analysis',
+        'Subscription Metrics (retention, churn, AOV)',
+        'Cohort & Churn Analysis',
+        'Funnel Analysis',
+        'Root-Cause Analysis',
+        'Data Cleaning',
+        'Exploratory Data Analysis',
+      ],
+    },
+    {
+      category: 'Business Intelligence & Excel',
+      items: [
+        'Power BI (DAX, Power Query, Data Modeling)',
+        'Data Visualization',
+        'Dashboards',
+        'Excel (Pivot Tables, XLOOKUP)',
+      ],
+    },
+    {
+      category: 'Programming & Databases',
+      items: [
+        'SQL (PostgreSQL, MySQL; Joins)',
+        'Python (Pandas, NumPy, Matplotlib, Seaborn, scikit-learn)',
+      ],
+    },
+    {
+      category: 'Professional Skills',
+      items: [
+        'Data Storytelling',
+        'Written Communication',
+        'Analytical Thinking',
+        'Attention to Detail',
+        'Business Problem Solving',
+      ],
+    },
+  ] as SkillGroup[],
+  orbitItems: [
     'SQL',
     'Python',
     'Power BI',
@@ -304,15 +351,15 @@ export const SKILLS = {
     'Power Query',
     'PostgreSQL',
     'MySQL',
+    'Excel',
     'Pandas',
     'NumPy',
     'scikit-learn',
-    'Excel',
-    'Data Modeling',
-    'Cohort Analysis',
-    'Churn Audit',
-    'Funnel BI',
-    'Pyodide',
+    'Revenue & Margin',
+    'Pricing & Discounts',
+    'Cohort & Churn',
+    'Funnel Analysis',
+    'Root-Cause BI',
   ],
 };
 
