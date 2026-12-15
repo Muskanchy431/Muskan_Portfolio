@@ -363,34 +363,35 @@ export const SKILLS = {
   ],
 };
 
+// TODO(Muskan): Confirm final résumé metric wording if Proof counters should be adjusted.
 export const AWARDS = {
   label: 'Proof',
   counters: [
     { num: '761K', suffix: '+', label: 'Events Modeled', sub: '7-Table E-Commerce BI' },
     { num: '100K', suffix: '+', label: 'Users Audited', sub: 'SaaS Funnel & Churn' },
     { num: '138K', suffix: '+', label: 'Rows Verified', sub: 'InsightQ Python Checks' },
-    { num: '4', suffix: '★', label: 'Case Studies', sub: 'Prodigy InfoTech LOR' },
+    { num: '4', suffix: '', label: 'Case Studies', sub: 'Prodigy InfoTech LOR' },
   ] as AwardCounter[],
   certifications: [
     {
       title: 'Data Analytics Professional Certificate',
       issuer: 'Google',
-      year: 'CERTIFIED',
+      year: 'Certificate',
     },
     {
-      title: 'Deloitte Australia Data Analytics Simulation',
-      issuer: 'Forage',
-      year: 'JOB SIM',
+      title: 'Deloitte Australia Data Analytics',
+      issuer: 'Forage · Job simulation',
+      year: 'Job simulation',
     },
     {
       title: 'Certified Ethical Hacker (CEH)',
       issuer: 'EC-Council',
-      year: 'SECURITY',
+      year: 'Certification',
     },
     {
-      title: 'Tata Group GenAI Data Analytics Simulation',
-      issuer: 'Forage',
-      year: 'JOB SIM',
+      title: 'Tata Group GenAI-Powered Data Analytics',
+      issuer: 'Forage · Job simulation',
+      year: 'Job simulation',
     },
     {
       title: 'Letter of Recommendation — Top Performance',
@@ -398,8 +399,8 @@ export const AWARDS = {
       year: '2025',
     },
     {
-      title: 'BCA Cybersecurity Honours (8.47 / 10)',
-      issuer: 'Jain University',
+      title: 'BCA (Cybersecurity) · CGPA 8.47 / 10',
+      issuer: 'Jain University, Bengaluru',
       year: '2023–2026',
     },
   ] as CertItem[],
