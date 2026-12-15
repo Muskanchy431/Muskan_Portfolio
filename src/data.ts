@@ -5,14 +5,40 @@ export interface StatItem {
   label: string;
 }
 
+export const SQL_WEAVER_URL = '';
+
 export interface ProjectItem {
   num: string;
   category: string;
   title: string;
+  badge?: string;
   description: string;
   chips: [string, string, string, string];
   url: string;
   linkLabel: string;
+  comingSoonLabel?: string;
+  mockType: 'gauge' | 'heatmap' | 'chat' | 'velora' | 'clickfix' | 'sqlweaver';
+}
+
+export interface BuildItem extends ProjectItem {
+  subSection: 'builds';
+}
+
+export interface CaseStudyItem {
+  num: string;
+  category: string;
+  title: string;
+  question: string;
+  found: string;
+  rootCause: string;
+  recommendation: string;
+  chips: string[];
+  url: string;
+  linkLabel: string;
+  image?: string;
+  imageAlt?: string;
+  illustrativeLabel?: string;
+  extraLinks?: { label: string; url: string }[];
   mockType: 'gauge' | 'heatmap' | 'chat';
 }
 
@@ -93,47 +119,111 @@ export const ABOUT = {
 
 export const WORK: {
   label: string;
-  subSections: { id: string; num: string; title: string }[];
-  projects: ProjectItem[];
+  subSections: { id: string; num: string; title: string; lead: string }[];
+  builds: BuildItem[];
+  caseStudies: CaseStudyItem[];
 } = {
   label: 'Selected work',
   subSections: [
-    { id: 'work-builds', num: '02.1', title: 'AI & Product Builds' },
-    { id: 'work-cases', num: '02.2', title: 'Analytics Case Studies' },
+    {
+      id: 'work-builds',
+      num: '02.1',
+      title: 'AI & Product Builds',
+      lead: "I don't only analyse data. I build tools that make analysis faster and harder to get wrong.",
+    },
+    {
+      id: 'work-cases',
+      num: '02.2',
+      title: 'Analytics Case Studies',
+      lead: 'Root-cause diagnostics across multi-table revenue, churn, funnel, and margin datasets.',
+    },
   ],
-  projects: [
+  builds: [
+    {
+      subSection: 'builds',
+      num: '01',
+      category: 'Automated Analytics Platform · Flagship',
+      title: 'InsightQ — Automated Analytics Platform',
+      description:
+        'Browser-based analytics platform: CSV/Excel upload to dashboards, RFM segments, forecasts, confidence-scored recommendations, and executive PDF reports via in-browser Python (Pyodide) and SQL workbenches—all client-side. Includes built-in identifier, small-sample, confounding, and claim-validation safeguards, verified against independent Python reference calculations on 3 datasets (20K–138K rows).',
+      chips: ['React', 'TypeScript', 'Pyodide', 'SQL'],
+      url: 'https://insightq-nu.vercel.app/',
+      linkLabel: 'Open live demo ↗',
+      mockType: 'chat',
+    },
+    {
+      subSection: 'builds',
+      num: '02',
+      category: 'Customer Intelligence Dashboard',
+      title: 'Velora Hub — Customer Intelligence Dashboard',
+      description:
+        'A browser-based customer intelligence dashboard featuring Executive Workflows (Overview, Customers, Segments, Investigator, Actions, Reports) and Systems & Governance views (Analytics, Predictions, Alerts, Journeys). Lets users upload spreadsheets up to 100K rows or explore curated datasets—IBM Telco Customer Churn (7,043 records), UCI Online Retail II (1,067,371 records), and UCI Bank Marketing (41,188 records)—with plain-English business questions.',
+      chips: ['CSV / XLSX Upload', 'Segments & Churn', 'Investigator', 'Sample Datasets'],
+      url: 'https://velora-hub-dashboard.vercel.app/',
+      linkLabel: 'Open live dashboard ↗',
+      mockType: 'velora',
+    },
+    {
+      subSection: 'builds',
+      num: '03',
+      category: 'Home Services Platform',
+      badge: 'Final-year project · mentor approved',
+      title: 'ClickFix — Home Services Platform',
+      description:
+        'My final-year capstone: a home-services booking platform, designed, built and documented end to end, then reviewed and approved by my mentor. It shows I can take an idea from requirements to a working product. The live site includes city search (Delhi, Mumbai, Bangalore, Hyderabad), service category filters, duration and pricing cards with verified-only filtering, and a six-step booking workflow.',
+      chips: ['Service Marketplace', 'City Search', 'Category Filters', 'Booking Flow'],
+      url: 'https://clickfix-home-services.vercel.app/index.html#services',
+      linkLabel: 'Open live project ↗',
+      mockType: 'clickfix',
+    },
+    {
+      subSection: 'builds',
+      num: '04',
+      category: 'Natural-Language-to-SQL Engine',
+      title: 'SQL Weaver — Natural-Language-to-SQL Engine',
+      description:
+        'Ask a question in plain English; get a SQL query, its results and the logic behind them, for any dataset you upload. Built for correct, verifiable answers, not plausible-looking ones.',
+      chips: ['NL-to-SQL', 'Query Results', 'Logic Breakdown', 'Dataset Upload'],
+      url: SQL_WEAVER_URL,
+      linkLabel: 'Open live project ↗',
+      comingSoonLabel: 'Live link coming soon',
+      mockType: 'sqlweaver',
+    },
+  ],
+  caseStudies: [
     {
       num: '01',
       category: 'Product & SaaS Analytics',
-      title: 'SAAS GROWTH AUDIT',
-      description:
-        'Audited 100K users and $14.27M net revenue to isolate a 20.4% onboarding drop-off and $1.27M payment leakage.',
-      chips: ['SQL', 'Python', 'Power BI', 'DAX'],
+      title: 'Product Analytics & SaaS Growth Analysis',
+      question: 'Where do users convert, drop off, leak revenue, and churn across the lifecycle?',
+      found:
+        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65%).',
+      rootCause:
+        'Post-dashboard project-creation friction stalls activation and unresolved ticket volume predicts churn before subscription billing fails.',
+      recommendation:
+        'Fix the dashboard-to-project setup gap, retry $1.27M pending/failed payments, and escalate accounts hitting 2+ tickets.',
+      chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
       url: 'https://github.com/Muskanchy431/product-analytics-and-saas-growth',
       linkLabel: 'View on GitHub ↗',
+      illustrativeLabel: 'Illustrative summary',
       mockType: 'gauge',
     },
     {
       num: '02',
       category: 'Commercial & Margin BI',
-      title: 'REVENUE DECLINE BI',
-      description:
-        'Modeled 7 relational tables (761K events) exposing volume loss and 19.4% vs 35.5% discount margin impact.',
-      chips: ['Python', 'Power BI', 'Power Query', 'Data Modeling'],
+      title: 'E-Commerce Revenue Decline & Profitability',
+      question: 'What drove the 12% 2025 revenue drop ($0.81M to $0.71M) and profit fall ($289K to $252K)?',
+      found:
+        'Across 7 relational tables (20K customers, 33.6K orders, 120K sessions, 761K events): active buyers fell 14.1% and orders fell 15.5% while AOV rose (~$141 to ~$146); 20% discounts yielded 19.4% margin vs 35.5% at 0% discount.',
+      rootCause:
+        'Broad buyer-volume loss across all categories and pre-checkout cart drop-off—not ticket pricing—drove decline while blanket 20% discounts compressed margin.',
+      recommendation:
+        'Shift budget from blanket discounting toward lapsed-buyer reactivation and checkout friction reduction.',
+      chips: ['Python', 'Power BI', 'MySQL', 'DAX'],
       url: 'https://github.com/Muskanchy431/ecommerce-revenue-decline-profitability',
       linkLabel: 'View on GitHub ↗',
+      illustrativeLabel: 'Illustrative summary',
       mockType: 'heatmap',
-    },
-    {
-      num: '03',
-      category: 'Automated Analytics App',
-      title: 'INSIGHTQ PLATFORM',
-      description:
-        'Client-side React workbench running Pyodide Python, SQL, RFM segments, and validated executive PDFs.',
-      chips: ['React', 'TypeScript', 'Pyodide', 'SQL'],
-      url: 'https://insightq-nu.vercel.app/',
-      linkLabel: 'Open Live Demo ↗',
-      mockType: 'chat',
     },
   ],
 };
