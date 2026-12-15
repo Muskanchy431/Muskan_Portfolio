@@ -12,6 +12,7 @@ interface HeroProps {
 
 export function Hero({ backRoot }: HeroProps) {
   const backRef = useRef<HTMLDivElement>(null);
+  const letterWrapRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const frontRef = useRef<HTMLDivElement>(null);
   const roleLineRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -58,18 +59,18 @@ export function Hero({ backRoot }: HeroProps) {
         gsap.to(curLetters, {
           yPercent: 0,
           rotateX: 0,
-          duration: 1.0,
-          stagger: 0.05,
+          duration: 0.72,
+          stagger: 0.035,
           ease: 'expo.out',
         });
       }
       if (roleLines.length) {
         gsap.to(roleLines, {
           yPercent: 0,
-          duration: 0.9,
-          stagger: 0.07,
+          duration: 0.68,
+          stagger: 0.05,
           ease: 'expo.out',
-          delay: 0.05,
+          delay: 0.03,
         });
       }
       const targets = [
@@ -83,10 +84,10 @@ export function Hero({ backRoot }: HeroProps) {
         gsap.to(targets, {
           y: 0,
           opacity: 1,
-          duration: 0.7,
-          stagger: 0.04,
+          duration: 0.58,
+          stagger: 0.03,
           ease: 'expo.out',
-          delay: 0.08,
+          delay: 0.05,
         });
       }
     };
@@ -98,35 +99,62 @@ export function Hero({ backRoot }: HeroProps) {
     return () => window.removeEventListener('portfolio:intro', runIntro);
   }, [backRoot]);
 
+  const wasHiddenRef = useRef(false);
+  const lastPeRef = useRef('auto');
+  const lastVisRef = useRef('visible');
+  const lastOpRef = useRef('');
+  const lastFrontTyRef = useRef('');
+  const lastHiRef = useRef('');
+  const lastParallaxP = useRef(-1);
+
   useDirector((state) => {
     const s = state.scenes.hero;
     if (!s) return;
 
     const fadeOut = Math.max(0, 1 - s.exit * 2.4);
+    const hidden = fadeOut <= 0.005;
+    if (hidden && wasHiddenRef.current) return;
+    wasHiddenRef.current = hidden;
 
-    // Back giant first name: tiny alternating vertical parallax + exit fade
+    const nextVis = hidden ? 'hidden' : 'visible';
+    const nextPe = fadeOut > 0.1 ? 'auto' : 'none';
+    const nextOp = fadeOut.toFixed(3);
+    const nextTy = (-s.exit * 36).toFixed(2);
+    const opChanged = nextOp !== lastOpRef.current;
+
     if (backRef.current) {
-      backRef.current.style.opacity = String(fadeOut);
-      backRef.current.style.visibility = fadeOut > 0.005 ? 'visible' : 'hidden';
+      if (opChanged) backRef.current.style.opacity = nextOp;
+      if (nextVis !== lastVisRef.current) backRef.current.style.visibility = nextVis;
     }
-    letterRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const dir = idx % 2 === 0 ? 1 : -1;
-      const shift = dir * 14 * s.p;
-      el.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
-    });
+    if (!hidden && s.p > 0.002 && Math.abs(s.p - lastParallaxP.current) > 0.002) {
+      lastParallaxP.current = s.p;
+      letterWrapRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const shift = dir * 14 * s.p;
+        el.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+      });
+    }
 
-    // Front column exit & reading highlighter underline
     if (frontRef.current) {
-      const ty = -s.exit * 36;
-      frontRef.current.style.opacity = String(fadeOut);
-      frontRef.current.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
-      frontRef.current.style.pointerEvents = fadeOut > 0.1 ? 'auto' : 'none';
+      if (opChanged) frontRef.current.style.opacity = nextOp;
+      if (nextVis !== lastVisRef.current) frontRef.current.style.visibility = nextVis;
+      if (nextTy !== lastFrontTyRef.current) {
+        frontRef.current.style.transform = `translate3d(0, ${nextTy}px, 0)`;
+        lastFrontTyRef.current = nextTy;
+      }
+      if (nextPe !== lastPeRef.current) frontRef.current.style.pointerEvents = nextPe;
     }
+    lastOpRef.current = nextOp;
+    lastVisRef.current = nextVis;
+    lastPeRef.current = nextPe;
 
-    if (hiLineRef.current) {
-      const w = Math.max(0, Math.min(1, s.p * 1.45)) * 100;
-      hiLineRef.current.style.width = `${w.toFixed(2)}%`;
+    if (!hidden && hiLineRef.current) {
+      const nextScale = Math.max(0, Math.min(1, s.p * 1.45)).toFixed(3);
+      if (nextScale !== lastHiRef.current) {
+        lastHiRef.current = nextScale;
+        hiLineRef.current.style.transform = `scaleX(${nextScale})`;
+      }
     }
   });
 
@@ -139,7 +167,13 @@ export function Hero({ backRoot }: HeroProps) {
           <div ref={backRef} className="hero-back" aria-hidden="true">
             <div className="hero-back__name">
               {nameChars.map((ch, idx) => (
-                <span key={idx} className="hero-back__letter-wrap">
+                <span
+                  key={idx}
+                  ref={(el) => {
+                    letterWrapRefs.current[idx] = el;
+                  }}
+                  className="hero-back__letter-wrap"
+                >
                   <span
                     ref={(el) => {
                       letterRefs.current[idx] = el;

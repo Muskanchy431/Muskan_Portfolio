@@ -216,6 +216,7 @@ export function Work({ backRoot }: WorkProps) {
   const leadRef = useRef<HTMLParagraphElement>(null);
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const wasHiddenRef = useRef(true);
 
   const buildsCount = WORK.builds.length;
   const casesCount = WORK.caseStudies.length;
@@ -225,20 +226,26 @@ export function Work({ backRoot }: WorkProps) {
     const s = state.scenes.work;
     if (!s) return;
 
-    const enterEase = easeOutCubic(s.enter);
     const vis = sceneBladeVis(state, 2);
+    const hidden = vis <= 0.005;
+    if (hidden && wasHiddenRef.current) return;
+    wasHiddenRef.current = hidden;
+
+    const enterEase = easeOutCubic(s.enter);
 
     if (backRef.current) {
       backRef.current.style.opacity = String(vis);
-      backRef.current.style.visibility = vis > 0.005 ? 'visible' : 'hidden';
+      backRef.current.style.visibility = hidden ? 'hidden' : 'visible';
     }
-    if (gridRef.current) {
-      gridRef.current.style.backgroundPosition = `0px ${(s.p * 420).toFixed(1)}px`;
-    }
-
     if (frontRef.current) {
       frontRef.current.style.opacity = String(vis);
+      frontRef.current.style.visibility = hidden ? 'hidden' : 'visible';
       frontRef.current.style.pointerEvents = vis > 0.1 ? 'auto' : 'none';
+    }
+    if (hidden) return;
+
+    if (gridRef.current) {
+      gridRef.current.style.backgroundPosition = `0px ${(s.p * 420).toFixed(1)}px`;
     }
 
     if (deckRef.current) {

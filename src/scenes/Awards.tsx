@@ -30,26 +30,33 @@ export function Awards() {
     let restTimer = 0;
     let autoStep = 0;
     let lastTime = performance.now();
+    let wasHidden = true;
 
     const tick = () => {
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
       const state = director.state;
       const s = state.scenes.awards;
       if (!s) return;
 
-      const enterEase = easeOutCubic(s.enter);
       const vis = sceneBladeVis(state, 5);
+      const hidden = vis <= 0.005;
+      if (hidden && wasHidden) return;
+      wasHidden = hidden;
+
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const enterEase = easeOutCubic(s.enter);
 
       if (frontRef.current) {
         frontRef.current.style.opacity = String(vis);
+        frontRef.current.style.visibility = hidden ? 'hidden' : 'visible';
         frontRef.current.style.transform = reduceMotion
           ? 'none'
           : `translate3d(0, ${((1 - enterEase) * 28 - s.exit * 34).toFixed(1)}px, 0)`;
         frontRef.current.style.pointerEvents = vis > 0.1 ? 'auto' : 'none';
       }
+      if (hidden) return;
 
       // 4 flip-in counter cards (static & flat under reduced motion)
       for (let i = 0; i < AWARDS.counters.length; i++) {

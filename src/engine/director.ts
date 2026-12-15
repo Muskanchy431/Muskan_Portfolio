@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import Lenis from 'lenis';
+import { frameLoader } from './frames';
 
 export type SceneId =
   | 'hero'
@@ -108,6 +109,10 @@ class Director {
   private subscribers = new Set<Subscriber>();
   private initialized = false;
   private maxScroll = 1;
+  private cachedVh = typeof window !== 'undefined' ? window.innerHeight : 900;
+  private cachedVw = typeof window !== 'undefined' ? window.innerWidth : 1600;
+  private lastTickY = -999;
+  private scrollIdleAt = 0;
 
   state: DirectorState = {
     y: 0,
@@ -184,6 +189,10 @@ class Director {
 
   measure = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
+    const vh = window.innerHeight || 900;
+    const vw = window.innerWidth || 1600;
+    this.cachedVh = vh;
+    this.cachedVw = vw;
     let totalH = 0;
     for (const box of this.boxes) {
       const rect = box.el.getBoundingClientRect();
@@ -191,8 +200,8 @@ class Director {
       box.h = box.el.offsetHeight;
       totalH = Math.max(totalH, box.top + box.h);
     }
-    const vh = window.innerHeight || 900;
     this.maxScroll = Math.max(1, totalH - vh);
+    this.lastTickY = -999; // force subscriber sync after layout resize
   };
 
   scrollToScene(id: SceneId) {
@@ -238,8 +247,19 @@ class Director {
     this.lenis?.raf(time * 1000);
 
     const y = this.lenis ? this.lenis.scroll : window.scrollY || 0;
-    const vh = window.innerHeight || 900;
-    const vw = window.innerWidth || 1600;
+    const dy = Math.abs(y - this.lastTickY);
+    const now = performance.now();
+    if (dy > 0.08) {
+      this.scrollIdleAt = now + 900;
+    }
+    frameLoader.setScrollBusy(now < this.scrollIdleAt);
+    if (dy < 0.02) {
+      return;
+    }
+    this.lastTickY = y;
+
+    const vh = this.cachedVh;
+    const vw = this.cachedVw;
     const lead = 0.78 * vh;
     const span = 0.62 * vh;
 
@@ -255,7 +275,12 @@ class Director {
       const vis = clamp01(Math.min(enter * 1.6, 1 - exit * 2.2));
       const cfg = SCENES[i];
       const frame = cfg.from + (cfg.to - cfg.from) * p;
-      this.state.scenes[b.id] = { enter, p, exit, vis, frame };
+      const m = this.state.scenes[b.id];
+      m.enter = enter;
+      m.p = p;
+      m.exit = exit;
+      m.vis = vis;
+      m.frame = frame;
     }
 
     const activeBox = this.boxes[activeIdx];
@@ -282,6 +307,9 @@ class Director {
     this.state.vw = vw;
     this.state.totalProgress = clamp01(y / this.maxScroll);
     this.state.activeIdx = activeIdx;
+    if (activeIdx >= 2) {
+      frameLoader.unlockBackground();
+    }
     this.state.activeId = activeCfg.id;
     this.state.frame = this.state.scenes[activeCfg.id].frame;
     this.state.inTransition = inTransition;

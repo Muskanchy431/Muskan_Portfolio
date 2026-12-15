@@ -24,6 +24,8 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
   ({ from = 0, to, decimals = 0, prefix = '', suffix = '', className = '', outline = false }, ref) => {
     const colRefs = useRef<(HTMLSpanElement | null)[]>([]);
+    const lastPRef = useRef(-1);
+    const lastOffsetsRef = useRef<number[]>([]);
 
     const { places, formattedChars } = useMemo(() => {
       const targetStr = to.toFixed(decimals);
@@ -57,6 +59,8 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
       () => ({
         setProgress(rawP: number) {
           const p = Math.max(0, Math.min(1, rawP));
+          if (Math.abs(p - lastPRef.current) < 1e-4) return;
+          lastPRef.current = p;
           const val = from + (to - from) * p;
           const lowestPlace = places.find((c) => c.isLowest)?.place ?? 1;
           // Work in integer units of the lowest place to avoid floating point drift
@@ -66,7 +70,8 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
           for (let i = 0; i < formattedChars.length; i++) {
             const item = formattedChars[i];
             if (!item.isDigit) continue;
-            const el = colRefs.current[digitIdx++];
+            const colIdx = digitIdx++;
+            const el = colRefs.current[colIdx];
             if (!el) continue;
 
             const ratio = Math.round(item.place / lowestPlace);
@@ -87,6 +92,10 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
               offsetDigit = (whole % 10) + carry;
             }
 
+            if (Math.abs((lastOffsetsRef.current[colIdx] ?? -1) - offsetDigit) < 1e-3) {
+              continue;
+            }
+            lastOffsetsRef.current[colIdx] = offsetDigit;
             el.style.transform = `translate3d(0, ${(-offsetDigit * 100) / DIGITS.length}%, 0)`;
           }
         },

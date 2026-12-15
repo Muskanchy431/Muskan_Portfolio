@@ -13,7 +13,7 @@ interface AboutProps {
 export function About({ backRoot }: AboutProps) {
   const backRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const manifestoRef = useRef<HTMLParagraphElement>(null);
   const odoRefs = useRef<(OdometerHandle | null)[]>([]);
 
   const words = useMemo(() => {
@@ -29,40 +29,76 @@ export function About({ backRoot }: AboutProps) {
     return out;
   }, []);
 
+  const wasHiddenRef = useRef(true);
+  const revealedRef = useRef(false);
+  const warmedRef = useRef(false);
+  const lastVisRef = useRef('hidden');
+  const lastPeRef = useRef('none');
+  const lastOpRef = useRef('');
+  const lastBackTxRef = useRef('');
+  const lastColTyRef = useRef('');
+
   useDirector((state) => {
     const s = state.scenes.about;
     if (!s) return;
 
-    const enterEase = easeOutCubic(s.enter);
     const vis = sceneBladeVis(state, 1);
+    // Warm About compositor layers silently at opacity 0 before blade transition arrives
+    if (!warmedRef.current && s.enter > 0.01) {
+      warmedRef.current = true;
+      if (backRef.current) {
+        backRef.current.style.opacity = '0';
+        backRef.current.style.visibility = 'visible';
+      }
+      if (colRef.current) {
+        colRef.current.style.opacity = '0';
+        colRef.current.style.visibility = 'visible';
+      }
+      lastOpRef.current = '0';
+      lastVisRef.current = 'visible';
+    }
+
+    const hidden = vis <= 0.005;
+    if (hidden && wasHiddenRef.current) return;
+    wasHiddenRef.current = hidden;
+
+    const enterEase = easeOutCubic(s.enter);
+    const keepWarmed = s.enter > 0.01 && s.exit < 0.99;
+    const nextVis = !hidden || keepWarmed ? 'visible' : 'hidden';
+    const nextPe = vis > 0.1 ? 'auto' : 'none';
+    const nextOp = vis.toFixed(3);
+    const nextBackTx = ((1 - enterEase) * -40).toFixed(1);
+    const nextColTy = ((1 - enterEase) * 42 - s.exit * 40).toFixed(2);
+    const opChanged = nextOp !== lastOpRef.current;
 
     if (backRef.current) {
-      backRef.current.style.opacity = String(vis);
-      backRef.current.style.transform = `translate3d(${((1 - enterEase) * -40).toFixed(1)}px, 0, 0)`;
-      backRef.current.style.visibility = vis > 0.005 ? 'visible' : 'hidden';
+      if (opChanged) backRef.current.style.opacity = nextOp;
+      if (nextBackTx !== lastBackTxRef.current) {
+        backRef.current.style.transform = `translate3d(${nextBackTx}px, 0, 0)`;
+        lastBackTxRef.current = nextBackTx;
+      }
+      if (nextVis !== lastVisRef.current) backRef.current.style.visibility = nextVis;
     }
 
     if (colRef.current) {
-      const ty = (1 - enterEase) * 42 - s.exit * 40;
-      colRef.current.style.opacity = String(vis);
-      colRef.current.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
-      colRef.current.style.pointerEvents = vis > 0.1 ? 'auto' : 'none';
+      if (opChanged) colRef.current.style.opacity = nextOp;
+      if (nextVis !== lastVisRef.current) colRef.current.style.visibility = nextVis;
+      if (nextColTy !== lastColTyRef.current) {
+        colRef.current.style.transform = `translate3d(0, ${nextColTy}px, 0)`;
+        lastColTyRef.current = nextColTy;
+      }
+      if (nextPe !== lastPeRef.current) colRef.current.style.pointerEvents = nextPe;
     }
+    lastOpRef.current = nextOp;
+    lastVisRef.current = nextVis;
+    lastPeRef.current = nextPe;
 
-    // Crisp word reveal tied to enter progress so text is immediately legible on arrival (no blur lag)
-    const n = words.length;
-    const progress = Math.max(0, Math.min(1, s.enter * 1.15 + s.p * 2.5));
-    for (let i = 0; i < n; i++) {
-      const el = wordRefs.current[i];
-      if (!el) continue;
-      const start = (i / n) * 0.45;
-      const span = 0.25;
-      const wp = Math.max(0, Math.min(1, (progress - start) / span));
-      const op = 0.25 + 0.75 * wp;
-      const wy = (1 - wp) * 0.16;
-      el.style.opacity = op.toFixed(3);
-      el.style.transform = `translate3d(0, ${wy.toFixed(3)}em, 0)`;
-      el.style.filter = 'none';
+    if (hidden) return;
+
+    // Single CSS trigger once About enters so 21 spans never churn main-thread layout/layerize during scroll
+    if (!revealedRef.current && s.enter > 0.06) {
+      revealedRef.current = true;
+      manifestoRef.current?.classList.add('is-revealed');
     }
 
     // Odometers driven by scroll, landing squarely on final values by p >= 0.25
@@ -88,17 +124,10 @@ export function About({ backRoot }: AboutProps) {
                   <span> — {ABOUT.label}</span>
                 </div>
 
-                <p className="about-manifesto">
+                <p ref={manifestoRef} className="about-manifesto">
                   {words.map((w, i) => (
-                    <span key={i}>
-                      <span
-                        ref={(el) => {
-                          wordRefs.current[i] = el;
-                        }}
-                        className={`about-word ${w.accent ? 'is-red' : ''}`}
-                      >
-                        {w.word}
-                      </span>{' '}
+                    <span key={i} className={`about-word ${w.accent ? 'is-red' : ''}`}>
+                      {w.word}{' '}
                     </span>
                   ))}
                 </p>

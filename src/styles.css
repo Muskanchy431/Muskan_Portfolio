@@ -117,6 +117,7 @@ button {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  transform: translateZ(0);
 }
 
 .stage-canvas {
@@ -124,6 +125,7 @@ button {
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  transform: translateZ(0);
 }
 
 .layer-front {
@@ -276,9 +278,7 @@ button {
   gap: 4px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--line);
   transition: background-color 0.35s ease, border-color 0.35s ease;
 }
@@ -307,11 +307,15 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  contain: layout style;
 }
 
 .hud__pct {
   color: var(--mute);
   transition: color 0.35s ease;
+  min-width: 3.6ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .hud__rail {
@@ -329,6 +333,7 @@ button {
   background: var(--red);
   transform-origin: top center;
   transform: scaleY(0);
+  will-change: transform;
   transition: background-color 0.35s ease;
 }
 
@@ -485,6 +490,7 @@ button {
   top: 9.2vh;
   text-align: right;
   perspective: 800px;
+  will-change: opacity;
 }
 
 .hero-back__name {
@@ -506,7 +512,6 @@ button {
 
 .hero-back__letter {
   display: inline-block;
-  will-change: transform;
 }
 
 .hero-front {
@@ -514,6 +519,7 @@ button {
   left: 5vw;
   top: 20vh;
   width: min(47vw, 760px);
+  will-change: transform, opacity;
 }
 
 .hero-eyebrow {
@@ -574,9 +580,12 @@ button {
   left: 0;
   bottom: 0;
   height: 3px;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
   background: var(--red);
   border-radius: 2px;
+  will-change: transform;
 }
 
 .hero-cta {
@@ -601,6 +610,7 @@ button {
     linear-gradient(90deg, rgba(255, 31, 31, 0.08), transparent 62%);
   opacity: 0;
   visibility: hidden;
+  will-change: transform, opacity;
 }
 
 .about-col {
@@ -613,15 +623,15 @@ button {
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
+  will-change: transform, opacity;
 }
 
 .about-text-panel {
   border-radius: 20px;
   padding: 16px 18px;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(13, 13, 13, 0.08);
+  contain: layout style;
 }
 
 .about-manifesto {
@@ -630,11 +640,23 @@ button {
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.03em;
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+
+.about-manifesto.is-revealed {
+  opacity: 1;
 }
 
 .about-word {
-  display: inline-block;
-  will-change: transform, opacity;
+  display: inline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-manifesto {
+    opacity: 1;
+    transition: none;
+  }
 }
 
 .about-copy {
@@ -660,14 +682,12 @@ button {
 .tilt-card {
   position: relative;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(255, 31, 31, 0.14);
-  box-shadow: 0 22px 48px rgba(255, 31, 31, 0.12);
+  box-shadow: 0 14px 28px rgba(255, 31, 31, 0.11);
   overflow: hidden;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
+  contain: layout style paint;
 }
 
 .tilt-card__glare {

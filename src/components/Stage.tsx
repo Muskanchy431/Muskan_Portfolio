@@ -24,6 +24,7 @@ export function Stage() {
     let vh = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let lastKey = '';
+    let lastDirty: [number, number, number, number] | null = null;
 
     const resize = () => {
       vw = window.innerWidth;
@@ -34,6 +35,7 @@ export function Stage() {
       canvas.style.width = `${vw}px`;
       canvas.style.height = `${vh}px`;
       lastKey = '';
+      lastDirty = null;
     };
     resize();
     window.addEventListener('resize', resize);
@@ -54,12 +56,16 @@ export function Stage() {
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    let loadedCount = frameLoader.loadedCount;
-    const unsubLoader = frameLoader.subscribe((loaded) => {
-      loadedCount = loaded;
-    });
+    const clearCanvas = () => {
+      if (!lastDirty) {
+        ctx.clearRect(0, 0, vw, vh);
+      } else {
+        const [cx0, cy0, cw0, ch0] = lastDirty;
+        ctx.clearRect(cx0, cy0, cw0, ch0);
+      }
+    };
 
-    const drawSingle = (p: DrawParams, px: number, py: number) => {
+    const drawSingle = (p: DrawParams, px: number, py: number, allowSubBlend = true, recordDirty = false) => {
       if (!p.shot) return;
       const fLow = Math.floor(p.frameFloat);
       const frac = p.frameFloat - fLow;
@@ -68,7 +74,10 @@ export function Stage() {
       const res0 = frameLoader.getFrame(fLow, p.shot);
       if (!res0) return;
 
-      const res1 = frac > 0.001 && fHigh !== fLow ? frameLoader.getFrame(fHigh, p.shot) : null;
+      const res1 =
+        allowSubBlend && frac > 0.08 && frac < 0.92 && fHigh !== fLow
+          ? frameLoader.getFrame(fHigh, p.shot)
+          : null;
       const [bx, by, bw, bh] = p.shot.box;
       const cx = p.shot.cx;
 
@@ -87,6 +96,11 @@ export function Stage() {
       const dw = bw * scale;
       const dh = bh * scale;
 
+      if (recordDirty) {
+        const pad = 4;
+        lastDirty = [Math.floor(dx - pad), Math.floor(dy - pad), Math.ceil(dw + pad * 2), Math.ceil(dh + pad * 2)];
+      }
+
       ctx.globalAlpha = p.baseAlpha;
       ctx.drawImage(res0.img, dx, dy, dw, dh);
 
@@ -97,21 +111,47 @@ export function Stage() {
       ctx.globalAlpha = 1;
     };
 
-    const unsubDirector = director.subscribe((state) => {
-      // Smooth mouse parallax lerp 0.06
-      curPx += (targetPx - curPx) * 0.06;
-      curPy += (targetPy - curPy) * 0.06;
+    let curState = director.state;
 
-      const key = `${vw}x${vh}x${dpr}|${loadedCount}|${state.activeIdx}|${state.frame.toFixed(3)}|${state.inTransition ? state.transT.toFixed(4) : '-'}|${curPx.toFixed(2)}|${curPy.toFixed(2)}`;
+    let lastFrameFloat = -1;
+
+    const renderFrame = () => {
+      const state = curState;
+      const frameDelta = lastFrameFloat < 0 ? 0 : Math.abs(state.frame - lastFrameFloat);
+      lastFrameFloat = state.frame;
+      const useSubBlend = frameDelta > 0.005 && frameDelta < 0.12;
+      if (Math.abs(targetPx - curPx) > 0.08) {
+        curPx += (targetPx - curPx) * 0.06;
+      } else {
+        curPx = targetPx;
+      }
+      if (Math.abs(targetPy - curPy) > 0.08) {
+        curPy += (targetPy - curPy) * 0.06;
+      } else {
+        curPy = targetPy;
+      }
+
+      const curScene = SCENES[state.activeIdx];
+      const nextShot = frameLoader.getShotForFrame(state.inTransition ? state.nextFrame : state.frame);
+      const resolvedNext = frameLoader.getFrame(
+        Math.round(state.inTransition ? state.nextFrame : state.frame),
+        nextShot
+      );
+      const resolvedIdx = resolvedNext ? resolvedNext.index : -1;
+
+      const key = `${vw}x${vh}x${dpr}|${resolvedIdx}|${state.activeIdx}|${state.frame.toFixed(1)}|${state.inTransition ? state.transT.toFixed(3) : '-'}|${curPx.toFixed(1)}|${curPy.toFixed(1)}`;
       if (key === lastKey) return;
       lastKey = key;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, vw, vh);
+      if (state.inTransition) {
+        ctx.clearRect(0, 0, vw, vh);
+        lastDirty = null;
+      } else {
+        clearCanvas();
+      }
 
       if (!frameLoader.manifest) return;
-
-      const curScene = SCENES[state.activeIdx];
 
       if (state.inTransition && state.prevIdx >= 0) {
         const prevScene = SCENES[state.prevIdx];
@@ -120,7 +160,6 @@ export function Stage() {
         const e = -skew + (vw + 2 * skew) * t;
 
         const prevShot = frameLoader.getShotForFrame(state.prevFrame);
-        const nextShot = frameLoader.getShotForFrame(state.nextFrame);
 
         // Outgoing shot: clipped to the right of the blade line, alpha 1 - 0.35*t, shifted +60*t px
         ctx.save();
@@ -141,7 +180,8 @@ export function Stage() {
             shiftX: 60 * t,
           },
           curPx,
-          curPy
+          curPy,
+          false
         );
         ctx.restore();
 
@@ -164,11 +204,12 @@ export function Stage() {
             shiftX: -60 * (1 - t),
           },
           curPx,
-          curPy
+          curPy,
+          false
         );
         ctx.restore();
 
-        // Blade trail (90px gradient trail) + 3px glowing blade
+        // Blade trail (90px gradient trail) + layered glow (zero shadowBlur) + 3px core line
         const isContact = curScene.id === 'contact';
         const rgb = isContact ? '255, 255, 255' : '255, 31, 31';
 
@@ -185,30 +226,54 @@ export function Stage() {
         ctx.closePath();
         ctx.fill();
 
+        ctx.strokeStyle = `rgba(${rgb}, 0.14)`;
+        ctx.lineWidth = 24;
+        ctx.beginPath();
+        ctx.moveTo(e + skew, 0);
+        ctx.lineTo(e - skew, vh);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${rgb}, 0.38)`;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(e + skew, 0);
+        ctx.lineTo(e - skew, vh);
+        ctx.stroke();
+
         ctx.strokeStyle = isContact ? '#ffffff' : '#ff1f1f';
         ctx.lineWidth = 3;
-        ctx.shadowColor = isContact ? 'rgba(255,255,255,0.9)' : 'rgba(255,31,31,0.95)';
-        ctx.shadowBlur = 24;
         ctx.beginPath();
         ctx.moveTo(e + skew, 0);
         ctx.lineTo(e - skew, vh);
         ctx.stroke();
         ctx.restore();
       } else {
-        const shot = frameLoader.getShotForFrame(state.frame);
         drawSingle(
           {
             frameFloat: state.frame,
-            shot,
+            shot: nextShot,
             x: curScene.x,
             k: curScene.k,
             baseAlpha: 1,
             shiftX: 0,
           },
           curPx,
-          curPy
+          curPy,
+          useSubBlend,
+          true
         );
       }
+    };
+
+    const unsubLoader = frameLoader.subscribe((loaded) => {
+      if (loaded <= 32) {
+        renderFrame();
+      }
+    });
+
+    const unsubDirector = director.subscribe((state) => {
+      curState = state;
+      renderFrame();
     });
 
     return () => {

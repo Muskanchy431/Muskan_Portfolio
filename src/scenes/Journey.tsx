@@ -16,28 +16,35 @@ export function Journey({ backRoot }: JourneyProps) {
   const lineRef = useRef<SVGLineElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const nodeRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const wasHiddenRef = useRef(true);
 
   useDirector((state) => {
     const s = state.scenes.journey;
     if (!s) return;
 
-    const enterEase = easeOutCubic(s.enter);
     const vis = sceneBladeVis(state, 3);
+    const hidden = vis <= 0.005;
+    if (hidden && wasHiddenRef.current) return;
+    wasHiddenRef.current = hidden;
+
+    const enterEase = easeOutCubic(s.enter);
 
     if (backRef.current) {
       backRef.current.style.opacity = String(vis);
-      backRef.current.style.visibility = vis > 0.005 ? 'visible' : 'hidden';
+      backRef.current.style.visibility = hidden ? 'hidden' : 'visible';
       backRef.current.style.transform = `translate3d(0, ${((1 - enterEase) * 30).toFixed(1)}px, 0)`;
     }
 
-    // Colossal outlined year rolls from startYear (2023) to graduation year (2026)
-    odoRef.current?.setProgress(easeOutCubic(Math.min(1, s.p / 0.85)));
-
     if (frontRef.current) {
       frontRef.current.style.opacity = String(vis);
+      frontRef.current.style.visibility = hidden ? 'hidden' : 'visible';
       frontRef.current.style.transform = `translate3d(0, ${((1 - enterEase) * 32 - s.exit * 36).toFixed(1)}px, 0)`;
       frontRef.current.style.pointerEvents = vis > 0.1 ? 'auto' : 'none';
     }
+    if (hidden) return;
+
+    // Colossal outlined year rolls from startYear (2023) to graduation year (2026)
+    odoRef.current?.setProgress(easeOutCubic(Math.min(1, s.p / 0.85)));
 
     // SVG red line draws from bottom up (pathLength=1)
     const lineP = Math.max(0, Math.min(1, s.p * 1.15));

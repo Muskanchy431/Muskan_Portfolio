@@ -25,13 +25,18 @@ export function Contact({ backRoot }: ContactProps) {
     window.setTimeout(() => setCopied(false), 1800);
   };
 
+  const wasHiddenRef = useRef(true);
+
   useDirector((state) => {
     const s = state.scenes.contact;
     if (!s) return;
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
     const isEntering = state.activeId === 'contact';
+    if (!isEntering && wasHiddenRef.current) return;
+    wasHiddenRef.current = !isEntering;
+
+    const vw = state.vw;
+    const vh = state.vh;
 
     if (backRef.current) {
       if (!isEntering) {

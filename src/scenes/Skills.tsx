@@ -63,8 +63,17 @@ export function Skills({ backRoot, frontRoot }: SkillsProps) {
     const unsub = director.subscribe((st) => {
       curState = st;
     });
+    let wasHidden = true;
 
     const tick = () => {
+      const s = curState.scenes.skills;
+      if (!s) return;
+
+      const vis = sceneBladeVis(curState, 4);
+      const hidden = vis <= 0.005;
+      if (hidden && wasHidden) return;
+      wasHidden = hidden;
+
       const now = performance.now();
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -72,15 +81,21 @@ export function Skills({ backRoot, frontRoot }: SkillsProps) {
       curMx += (mouseNx - curMx) * 0.06;
       curMy += (mouseNy - curMy) * 0.06;
 
-      const s = curState.scenes.skills;
-      if (!s) return;
-
       const enterEase = easeOutCubic(s.enter);
-      const vis = sceneBladeVis(curState, 4);
 
       if (titleWrapRef.current) {
         titleWrapRef.current.style.opacity = String(vis);
+        titleWrapRef.current.style.visibility = hidden ? 'hidden' : 'visible';
         titleWrapRef.current.style.transform = `translate3d(0, ${((1 - enterEase) * 22 - s.exit * 30).toFixed(1)}px, 0)`;
+      }
+
+      if (hidden) {
+        if (groupsLeftRef.current) groupsLeftRef.current.style.opacity = '0';
+        if (groupsRightRef.current) groupsRightRef.current.style.opacity = '0';
+        if (marqueeWrapRef.current) marqueeWrapRef.current.style.opacity = '0';
+        if (backOrbitRef.current) backOrbitRef.current.style.visibility = 'hidden';
+        if (frontOrbitRef.current) frontOrbitRef.current.style.visibility = 'hidden';
+        return;
       }
 
       // Grouped skills settle in swiftly and remain cleanly readable alongside the portrait

@@ -13,14 +13,29 @@ export interface Manifest {
 }
 
 export interface ResolvedFrame {
-  img: HTMLImageElement;
+  img: CanvasImageSource;
   shot: ManifestShot;
   index: number;
 }
 
 type FrameListener = (loaded: number, total: number) => void;
 
-function decodeImageSafe(src: string, timeoutMs = 6000): Promise<HTMLImageElement | null> {
+async function decodeImageSafe(src: string, timeoutMs = 6000): Promise<CanvasImageSource | null> {
+  if (typeof fetch === 'function' && typeof createImageBitmap === 'function') {
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : 0;
+      const res = await fetch(src, controller ? { signal: controller.signal } : undefined);
+      if (timer) clearTimeout(timer);
+      if (res.ok) {
+        const blob = await res.blob();
+        return await createImageBitmap(blob);
+      }
+    } catch {
+      // Fall through to HTMLImageElement fallback
+    }
+  }
+
   return new Promise((resolve) => {
     const img = new Image();
     img.decoding = 'async';
@@ -32,7 +47,11 @@ function decodeImageSafe(src: string, timeoutMs = 6000): Promise<HTMLImageElemen
       clearTimeout(timer);
       img.onload = null;
       img.onerror = null;
-      resolve(ok && img.naturalWidth > 0 ? img : null);
+      if (!ok || img.naturalWidth <= 0) {
+        resolve(null);
+        return;
+      }
+      resolve(img);
     };
 
     const timer = window.setTimeout(() => finish(false), timeoutMs);
@@ -66,11 +85,15 @@ function decodeImageSafe(src: string, timeoutMs = 6000): Promise<HTMLImageElemen
 
 class FrameLoader {
   manifest: Manifest | null = null;
-  images: (HTMLImageElement | null)[] = [];
+  images: (CanvasImageSource | null)[] = [];
   loadedCount = 0;
   totalCount = 0;
   private dir = 'lg';
   private started = false;
+  private scrollBusy = false;
+  private bgStarted = false;
+  private bgStarter: (() => void) | null = null;
+  private priorityTarget = 72;
   private listeners = new Set<FrameListener>();
   private readyResolve: (() => void) | null = null;
   private readyPromise: Promise<void>;
@@ -97,11 +120,9 @@ class FrameLoader {
       fn(this.loadedCount, this.totalCount);
     }
     if (!this.readyFired && this.totalCount > 0) {
-      // Unblock Hero as soon as hero poster f000 decodes (rest stream in background)
-      if (this.images[0]) {
-        this.readyFired = true;
-        this.readyResolve?.();
-      } else if (this.loadedCount >= Math.min(4, this.totalCount)) {
+      // Unblock only once Hero (0..25) and About (74..115) bitmaps are decoded cleanly
+      const target = Math.min(this.priorityTarget, this.totalCount);
+      if (this.loadedCount >= target) {
         this.readyFired = true;
         this.readyResolve?.();
       }
@@ -124,8 +145,8 @@ class FrameLoader {
     this.totalCount = manifest.count;
     this.images = new Array(manifest.count).fill(null);
 
-    const order = this.buildLoadOrder(manifest);
-    this.streamQueue(order);
+    const { order, priorityCount } = this.buildLoadOrder(manifest);
+    this.streamQueue(order, priorityCount);
 
     return manifest;
   }
@@ -134,7 +155,21 @@ class FrameLoader {
     return this.readyPromise;
   }
 
-  private buildLoadOrder(manifest: Manifest): number[] {
+  getPriorityTarget(): number {
+    return this.priorityTarget;
+  }
+
+  setScrollBusy(busy: boolean) {
+    this.scrollBusy = busy;
+  }
+
+  unlockBackground() {
+    if (!this.bgStarted && this.bgStarter) {
+      this.bgStarter();
+    }
+  }
+
+  private buildLoadOrder(manifest: Manifest): { order: number[]; priorityCount: number } {
     const seen = new Set<number>();
     const order: number[] = [];
 
@@ -151,57 +186,77 @@ class FrameLoader {
       push(shot.to);
     }
 
-    // Stride order: 8 -> 4 -> 2 -> 1
+    // Prioritize ALL Hero (0..25) + ALL About (74..115) frames before dismissing preloader
+    // so Hero -> About transition never decodes a WebP on the fly
+    for (let i = 0; i <= 25 && i < manifest.count; i++) push(i);
+    for (let i = 74; i <= 115 && i < manifest.count; i++) push(i);
+
+    const priorityCount = order.length;
+
+    // Stride order: 8 -> 4 -> 2 -> 1 for remaining frames
     for (const stride of [8, 4, 2, 1]) {
       for (let i = 0; i < manifest.count; i += stride) {
         push(i);
       }
     }
 
-    return order;
+    return { order, priorityCount };
   }
 
-  private streamQueue(order: number[]) {
-    const manifestCount = this.manifest?.shots.length ?? 0;
-    const priorityCount = Math.min(order.length, Math.max(2, manifestCount * 2));
+  private streamQueue(order: number[], priorityCount: number) {
+    this.priorityTarget = priorityCount;
 
     const loadOne = async (idx: number) => {
       const pad = String(idx).padStart(3, '0');
       const src = `./frames/${this.dir}/f${pad}.webp`;
-      let img = await decodeImageSafe(src, 5000);
-      if (!img) {
-        img = await decodeImageSafe(`${src}?r=1`, 5000);
+      let bmp = await decodeImageSafe(src, 8000);
+      if (!bmp) {
+        bmp = await decodeImageSafe(`${src}?r=1`, 8000);
       }
-      if (img) {
-        this.images[idx] = img;
+      if (bmp) {
+        this.images[idx] = bmp;
       }
       this.loadedCount += 1;
       this.emit();
     };
 
     const startLazyRemaining = () => {
+      if (this.bgStarted) return;
+      this.bgStarted = true;
       let cursor = priorityCount;
-      const concurrency = this.dir === 'sm' ? 4 : 8;
+      const concurrency = 1;
       const worker = async () => {
         while (cursor < order.length) {
+          if (this.scrollBusy) {
+            await new Promise((r) => window.setTimeout(r, 140));
+            continue;
+          }
           const idx = order[cursor++];
           await loadOne(idx);
+          await new Promise((r) => window.setTimeout(r, 16));
         }
       };
       for (let i = 0; i < Math.min(concurrency, Math.max(0, order.length - priorityCount)); i++) {
         void worker();
       }
     };
+    this.bgStarter = startLazyRemaining;
 
-    // Load poster + shot boundary frames immediately, then lazy-stream remaining frames in background
-    Promise.all(order.slice(0, priorityCount).map((idx) => loadOne(idx))).then(() => {
-      const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-      if (typeof idle === 'function') {
-        idle(startLazyRemaining, { timeout: 600 });
-      } else {
-        window.setTimeout(startLazyRemaining, 120);
+    // Decode Hero + About priority bitmaps at up to 8x concurrency before starting smooth background trickle
+    let priCursor = 0;
+    let priDone = 0;
+    const priWorkers = Array.from({ length: Math.min(8, priorityCount) }, async () => {
+      while (priCursor < priorityCount) {
+        const idx = order[priCursor++];
+        await loadOne(idx);
+        priDone += 1;
+        if (priDone === priorityCount) {
+          // Wait for preloader + hero intro + initial scroll settling before streaming remaining frames
+          window.setTimeout(startLazyRemaining, 8000);
+        }
       }
     });
+    void priWorkers;
   }
 
   getShotForFrame(index: number): ManifestShot | null {

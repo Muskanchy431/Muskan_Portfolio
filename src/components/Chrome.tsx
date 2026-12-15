@@ -139,7 +139,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     };
 
     const unsub = frameLoader.subscribe((loaded) => {
-      const targetFrames = 4;
+      const targetFrames = Math.max(1, frameLoader.getPriorityTarget());
       targetPct = Math.min(100, (loaded / targetFrames) * 100);
       gsap.to(numObj, {
         val: targetPct,
@@ -150,8 +150,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
     });
 
     let cancelled = false;
-    const posterCap = new Promise<void>((res) => window.setTimeout(res, 1100));
-    Promise.race([frameLoader.init().then(() => frameLoader.waitForQuarter()), posterCap])
+    frameLoader
+      .init()
+      .then(() => frameLoader.waitForQuarter())
       .then(() => {
         if (cancelled || doneRef.current) return;
         doneRef.current = true;
@@ -169,8 +170,6 @@ export function Preloader({ onComplete }: PreloaderProps) {
               onComplete: () => {
                 if (rootRef.current) rootRef.current.style.display = 'none';
                 director.start();
-                (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone = true;
-                window.dispatchEvent(new CustomEvent('portfolio:intro'));
                 onComplete();
               },
             });
@@ -186,6 +185,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
                 yPercent: -100,
                 duration: 0.55,
                 ease: 'expo.inOut',
+                onStart: () => {
+                  (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone = true;
+                  window.dispatchEvent(new CustomEvent('portfolio:intro'));
+                },
               },
               '-=0.04'
             ).to(
@@ -234,25 +237,32 @@ export function Hud() {
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const pctRef = useRef<HTMLSpanElement>(null);
   const railFillRef = useRef<HTMLSpanElement>(null);
+  const prevStateRef = useRef({ activeIdx: -1, pct: -1, contactLight: false });
 
   useDirector((state) => {
     const isContactLight =
       state.activeId === 'contact' && (!state.inTransition || state.transT > 0.6);
+    const prev = prevStateRef.current;
 
-    if (hudRef.current) {
-      hudRef.current.classList.toggle('hud--on-red', isContactLight);
+    if (isContactLight !== prev.contactLight) {
+      prev.contactLight = isContactLight;
+      hudRef.current?.classList.toggle('hud--on-red', isContactLight);
     }
 
-    for (let i = 0; i < SCENES.length; i++) {
-      const btn = pillRefs.current[i];
-      if (btn) {
-        btn.classList.toggle('is-active', i === state.activeIdx);
+    if (state.activeIdx !== prev.activeIdx) {
+      if (prev.activeIdx >= 0) {
+        pillRefs.current[prev.activeIdx]?.classList.remove('is-active');
       }
+      pillRefs.current[state.activeIdx]?.classList.add('is-active');
+      prev.activeIdx = state.activeIdx;
     }
 
     const totalPct = Math.round(state.totalProgress * 100);
-    if (pctRef.current) {
-      pctRef.current.textContent = `${String(totalPct).padStart(2, '0')}%`;
+    if (totalPct !== prev.pct) {
+      prev.pct = totalPct;
+      if (pctRef.current) {
+        pctRef.current.textContent = `${String(totalPct).padStart(2, '0')}%`;
+      }
     }
     if (railFillRef.current) {
       railFillRef.current.style.transform = `scaleY(${state.totalProgress.toFixed(4)})`;
@@ -316,6 +326,8 @@ export function Cursor() {
     let ry = -100;
     let visible = false;
     let activeLabel = '';
+    let settled = true;
+    let opacityVisible = false;
 
     const onMove = (e: PointerEvent) => {
       mx = e.clientX;
@@ -325,6 +337,7 @@ export function Cursor() {
         ry = my;
         visible = true;
       }
+      settled = false;
       const target = (e.target as HTMLElement | null)?.closest('[data-cursor]') as HTMLElement | null;
       const nextLabel = target?.getAttribute('data-cursor') || '';
       if (nextLabel !== activeLabel) {
@@ -340,6 +353,8 @@ export function Cursor() {
 
     const onLeave = () => {
       visible = false;
+      settled = true;
+      opacityVisible = false;
       if (dotRef.current) dotRef.current.style.opacity = '0';
       if (ringRef.current) ringRef.current.style.opacity = '0';
     };
@@ -348,16 +363,27 @@ export function Cursor() {
     document.addEventListener('mouseleave', onLeave);
 
     const tick = () => {
-      if (!visible) return;
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
+      if (!visible || settled) return;
+      const dx = mx - rx;
+      const dy = my - ry;
+      if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+        rx = mx;
+        ry = my;
+        settled = true;
+      } else {
+        rx += dx * 0.16;
+        ry += dy * 0.16;
+      }
+      if (!opacityVisible) {
+        opacityVisible = true;
+        if (dotRef.current) dotRef.current.style.opacity = '1';
+        if (ringRef.current) ringRef.current.style.opacity = '1';
+      }
       if (dotRef.current) {
-        dotRef.current.style.opacity = '1';
-        dotRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+        dotRef.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
       if (ringRef.current) {
-        ringRef.current.style.opacity = '1';
-        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+        ringRef.current.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
     };
 
