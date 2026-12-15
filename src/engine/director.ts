@@ -25,7 +25,7 @@ export const SCENES: SceneConfig[] = [
   { id: 'work', from: 116, to: 193, x: 0.77, k: 0.86, label: 'Work' },
   { id: 'journey', from: 216, to: 230, x: 0.26, k: 1.0, label: 'Journey' },
   { id: 'skills', from: 230, to: 235, x: 0.5, k: 0.98, label: 'Toolkit' },
-  { id: 'awards', from: 235, to: 239, x: 0.75, k: 1.0, label: 'Awards' },
+  { id: 'awards', from: 235, to: 239, x: 0.75, k: 1.0, label: 'Proof' },
   { id: 'contact', from: 25, to: 0, x: 0.5, k: 1.0, label: 'Contact' },
 ];
 
@@ -203,6 +203,22 @@ class Director {
     if (this.lenis) {
       this.lenis.scrollTo(target, {
         duration: 2.2,
+        easing: easeOutQuart,
+      });
+    } else {
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    }
+  }
+
+  scrollToFraction(id: SceneId, fraction: number) {
+    const box = this.boxes.find((b) => b.id === id);
+    if (!box) return;
+    const vh = window.innerHeight || 900;
+    const scrollable = Math.max(0, box.h - vh);
+    const target = box.top + Math.max(2, scrollable * Math.max(0, Math.min(1, fraction)));
+    if (this.lenis) {
+      this.lenis.scrollTo(target, {
+        duration: 1.4,
         easing: easeOutQuart,
       });
     } else {

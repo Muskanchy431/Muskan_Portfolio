@@ -75,8 +75,16 @@ export const ABOUT = {
   ] as StatItem[],
 };
 
-export const WORK: { label: string; projects: ProjectItem[] } = {
+export const WORK: {
+  label: string;
+  subSections: { id: string; num: string; title: string }[];
+  projects: ProjectItem[];
+} = {
   label: 'Selected work',
+  subSections: [
+    { id: 'work-builds', num: '02.1', title: 'AI & Product Builds' },
+    { id: 'work-cases', num: '02.2', title: 'Analytics Case Studies' },
+  ],
   projects: [
     {
       num: '01',
@@ -165,7 +173,7 @@ export const SKILLS = {
 };
 
 export const AWARDS = {
-  label: 'Proof & Credentials',
+  label: 'Proof',
   counters: [
     { num: '761K', suffix: '+', label: 'Events Modeled', sub: '7-Table E-Commerce BI' },
     { num: '100K', suffix: '+', label: 'Users Audited', sub: 'SaaS Funnel & Churn' },

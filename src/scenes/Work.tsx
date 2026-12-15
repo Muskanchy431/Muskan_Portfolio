@@ -201,7 +201,9 @@ export function Work({ backRoot }: WorkProps) {
         <div className="scene__sticky">
           <div className="scene__inner">
             <div ref={frontRef} className="work-front">
-              <h2 className="sr-only">Selected Analytics Projects</h2>
+              <h2 className="sr-only">Work — AI &amp; Product Builds and Analytics Case Studies</h2>
+              <div id="work-builds" className="sr-only" />
+              <div id="work-cases" className="sr-only" />
               <div className="work-header">
                 <div className="section-label">
                   <span className="section-label__num">(02)</span>
