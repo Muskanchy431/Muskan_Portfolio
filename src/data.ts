@@ -17,6 +17,8 @@ export interface ProjectItem {
   url: string;
   linkLabel: string;
   comingSoonLabel?: string;
+  image?: string;
+  imageAlt?: string;
   mockType: 'gauge' | 'heatmap' | 'chat' | 'velora' | 'clickfix' | 'sqlweaver';
 }
 
@@ -127,13 +129,13 @@ export const WORK: {
   subSections: [
     {
       id: 'work-builds',
-      num: '02.1',
+      num: '02A',
       title: 'AI & Product Builds',
       lead: "I don't only analyse data. I build tools that make analysis faster and harder to get wrong.",
     },
     {
       id: 'work-cases',
-      num: '02.2',
+      num: '02B',
       title: 'Analytics Case Studies',
       lead: 'Root-cause diagnostics across multi-table revenue, churn, funnel, and margin datasets.',
     },
@@ -149,6 +151,8 @@ export const WORK: {
       chips: ['React', 'TypeScript', 'Pyodide', 'SQL'],
       url: 'https://insightq-nu.vercel.app/',
       linkLabel: 'Open live demo ↗',
+      image: './projects/insightq.webp',
+      imageAlt: 'InsightQ Automated Analytics Platform browser interface showing dataset upload and sample e-commerce datasets',
       mockType: 'chat',
     },
     {
@@ -161,6 +165,8 @@ export const WORK: {
       chips: ['CSV / XLSX Upload', 'Segments & Churn', 'Investigator', 'Sample Datasets'],
       url: 'https://velora-hub-dashboard.vercel.app/',
       linkLabel: 'Open live dashboard ↗',
+      image: './projects/velora.webp',
+      imageAlt: 'Velora Hub Customer Intelligence dashboard overview showing workflow navigation and dataset uploader',
       mockType: 'velora',
     },
     {
@@ -174,6 +180,8 @@ export const WORK: {
       chips: ['Service Marketplace', 'City Search', 'Category Filters', 'Booking Flow'],
       url: 'https://clickfix-home-services.vercel.app/index.html#services',
       linkLabel: 'Open live project ↗',
+      image: './projects/clickfix.webp',
+      imageAlt: 'ClickFix home-services booking platform displaying category filters and service cards with pricing and ratings',
       mockType: 'clickfix',
     },
     {
@@ -193,24 +201,6 @@ export const WORK: {
   caseStudies: [
     {
       num: '01',
-      category: 'Product & SaaS Analytics · Flagship',
-      title: 'Product Analytics & SaaS Growth Analysis',
-      question: 'Where do users drop off, leak revenue, and churn across the SaaS lifecycle?',
-      found:
-        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65% at 0 tickets).',
-      rootCause:
-        'Activation stalls between dashboard entry and project creation, while unresolved ticket clusters signal churn well before billing fails.',
-      recommendation:
-        'Streamline first-project onboarding, automate recovery on $1.27M pending/failed payments, and route 2+ ticket accounts to proactive support.',
-      chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
-      url: 'https://github.com/Muskanchy431/product-analytics-and-saas-growth',
-      linkLabel: 'View on GitHub ↗',
-      image: './case-studies/saas-overview.png',
-      imageAlt: 'Product Analytics and SaaS Growth Power BI Executive Overview dashboard screenshot',
-      mockType: 'gauge',
-    },
-    {
-      num: '02',
       category: 'Commercial & Margin BI · Flagship',
       title: 'E-Commerce Revenue Decline & Profitability',
       question: 'What caused the 12% 2025 revenue drop ($0.81M to $0.71M) and 13% profit fall ($289K to $252K)?',
@@ -226,6 +216,24 @@ export const WORK: {
       image: './case-studies/ecommerce-root-cause.png',
       imageAlt: 'E-Commerce Revenue Decline Power BI Root Cause Analysis dashboard screenshot',
       mockType: 'heatmap',
+    },
+    {
+      num: '02',
+      category: 'Product & SaaS Analytics · Flagship',
+      title: 'Product Analytics & SaaS Growth Analysis',
+      question: 'Where do users drop off, leak revenue, and churn across the SaaS lifecycle?',
+      found:
+        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65% at 0 tickets).',
+      rootCause:
+        'Activation stalls between dashboard entry and project creation, while unresolved ticket clusters signal churn well before billing fails.',
+      recommendation:
+        'Streamline first-project onboarding, automate recovery on $1.27M pending/failed payments, and route 2+ ticket accounts to proactive support.',
+      chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
+      url: 'https://github.com/Muskanchy431/product-analytics-and-saas-growth',
+      linkLabel: 'View on GitHub ↗',
+      image: './case-studies/saas-overview.png',
+      imageAlt: 'Product Analytics and SaaS Growth Power BI Executive Overview dashboard screenshot',
+      mockType: 'gauge',
     },
     {
       num: '03',
