@@ -1667,13 +1667,13 @@ button {
 
 .contact-back__headline {
   position: absolute;
-  top: 7.5vh;
+  top: 10vh;
   left: 0;
   right: 0;
   text-align: center;
   font-family: var(--font-display);
-  font-size: min(19vh, 16vw);
-  line-height: 0.85;
+  font-size: min(36vh, 26vw);
+  line-height: 0.84;
   text-transform: uppercase;
   color: #ffffff;
   user-select: none;
@@ -1687,10 +1687,10 @@ button {
   position: absolute;
   left: 5vw;
   right: 5vw;
-  bottom: 4vh;
+  bottom: 3.5vh;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .contact-grid {
@@ -1701,13 +1701,13 @@ button {
 }
 
 .contact-email-col {
-  max-width: min(34vw, 480px);
+  max-width: min(34vw, 470px);
 }
 
 .contact-open {
   margin: 0 0 8px;
-  color: rgba(255, 255, 255, 0.96);
-  font-size: 10.5px;
+  color: #ffffff;
+  font-size: 11px;
   line-height: 1.4;
   font-weight: 600;
 }
@@ -1724,7 +1724,7 @@ button {
   position: relative;
   display: inline-block;
   font-family: var(--font-display);
-  font-size: clamp(19px, 1.95vw, 34px);
+  font-size: clamp(20px, 2.05vw, 38px);
   line-height: 1;
   color: #ffffff;
   white-space: nowrap;
@@ -1750,8 +1750,8 @@ button {
 .contact-copy-btn {
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
@@ -1767,21 +1767,21 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .contact-toggle {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .contact-toggle__btn {
   padding: 5px 12px;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.92);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1795,8 +1795,12 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(168, 0, 0, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -1841,8 +1845,8 @@ button {
   align-items: center;
   justify-content: space-between;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.24);
-  color: rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
 }
 
 .contact-top-btn {
@@ -2122,49 +2126,79 @@ button {
   }
 
   .contact-back__headline {
-    top: 8vh;
-    font-size: 18vw;
+    top: 8.5vh;
+    font-size: 17vw;
   }
 
   .contact-front {
-    left: 6vw;
-    right: 6vw;
-    bottom: 2vh;
-    gap: 10px;
-    padding: 14px;
-    border-radius: 18px;
-    background: rgba(168, 0, 0, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    left: 5vw;
+    right: 5vw;
+    bottom: 1.5vh;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(168, 0, 0, 0.94);
   }
 
   .contact-grid {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 6px;
   }
 
   .contact-email-col {
     max-width: 100%;
   }
 
+  .contact-open {
+    margin: 0 0 4px;
+    font-size: 9.5px;
+  }
+
   .contact-email-row {
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .contact-email {
-    font-size: clamp(16px, 4.9vw, 22px);
-    padding-bottom: 5px;
+    font-size: clamp(15px, 4.4vw, 20px);
+    padding-bottom: 4px;
+  }
+
+  .contact-copy-btn {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .contact-region-box {
+    gap: 6px;
+  }
+
+  .contact-region-meta {
+    padding: 3px 8px;
+    font-size: 9.5px;
   }
 
   .contact-links-col {
     width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .contact-link-row {
-    padding: 8px 4px;
-    font-size: 14px;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+  }
+
+  .contact-footer {
+    padding-top: 8px;
+    font-size: 10px;
   }
 }
 

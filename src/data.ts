@@ -409,7 +409,7 @@ export const AWARDS = {
 export const CONTACT = {
   label: 'Contact',
   headlineLines: ["LET'S", 'TALK'] as const,
-  availability: 'Open to Data Analyst, Business Analyst & Revenue/Commercial Analytics roles',
+  availability: 'Open to Data Analyst and Business Analyst roles in India and Nepal',
   regions: {
     india: {
       id: 'india' as const,

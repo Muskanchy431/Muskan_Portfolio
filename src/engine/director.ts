@@ -27,7 +27,7 @@ export const SCENES: SceneConfig[] = [
   { id: 'journey', from: 216, to: 230, x: 0.26, k: 1.0, label: 'Journey' },
   { id: 'skills', from: 230, to: 235, x: 0.5, k: 0.98, label: 'Toolkit' },
   { id: 'awards', from: 235, to: 239, x: 0.75, k: 1.0, label: 'Proof' },
-  { id: 'contact', from: 25, to: 0, x: 0.5, k: 0.68, label: 'Contact' },
+  { id: 'contact', from: 25, to: 0, x: 0.5, k: 1.0, label: 'Contact' },
 ];
 
 export interface SceneMetrics {

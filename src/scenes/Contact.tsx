@@ -99,7 +99,7 @@ export function Contact({ backRoot }: ContactProps) {
                     <span> — {CONTACT.label}</span>
                   </div>
 
-                  <p className="contact-open mono">Open to roles · {CONTACT.availability}</p>
+                  <p className="contact-open mono">{CONTACT.availability}</p>
 
                   <div className="contact-email-row">
                     <a
