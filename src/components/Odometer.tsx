@@ -8,6 +8,7 @@ interface OdometerProps {
   from?: number;
   to: number;
   decimals?: number;
+  prefix?: string;
   suffix?: string;
   className?: string;
   outline?: boolean;
@@ -21,7 +22,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
-  ({ from = 0, to, decimals = 0, suffix = '', className = '', outline = false }, ref) => {
+  ({ from = 0, to, decimals = 0, prefix = '', suffix = '', className = '', outline = false }, ref) => {
     const colRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
     const { places, formattedChars } = useMemo(() => {
@@ -94,11 +95,20 @@ export const Odometer = forwardRef<OdometerHandle, OdometerProps>(
     let dCounter = 0;
 
     return (
-      <span className={`odometer ${outline ? 'odometer--outline' : ''} ${className}`} aria-label={`${to.toFixed(decimals)}${suffix}`}>
+      <span
+        className={`odometer ${outline ? 'odometer--outline' : ''} ${className}`}
+        aria-label={`${prefix}${to.toFixed(decimals)}${suffix}`}
+      >
         <span className="sr-only">
+          {prefix}
           {to.toFixed(decimals)}
           {suffix}
         </span>
+        {prefix && (
+          <span className="odometer__prefix" aria-hidden="true">
+            {prefix}
+          </span>
+        )}
         {formattedChars.map((item, idx) => {
           if (!item.isDigit) {
             return (

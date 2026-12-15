@@ -49,25 +49,24 @@ export function About({ backRoot }: AboutProps) {
       colRef.current.style.pointerEvents = vis > 0.1 ? 'auto' : 'none';
     }
 
-    // Word-by-word reveal across scroll p (0 -> 0.78)
+    // Crisp word reveal tied to enter progress so text is immediately legible on arrival (no blur lag)
     const n = words.length;
-    const progress = Math.max(0, Math.min(1, s.p / 0.78));
+    const progress = Math.max(0, Math.min(1, s.enter * 1.15 + s.p * 2.5));
     for (let i = 0; i < n; i++) {
       const el = wordRefs.current[i];
       if (!el) continue;
-      const start = (i / n) * 0.78;
-      const span = 0.22;
+      const start = (i / n) * 0.45;
+      const span = 0.25;
       const wp = Math.max(0, Math.min(1, (progress - start) / span));
-      const op = 0.1 + 0.9 * wp;
-      const wy = (1 - wp) * 0.25;
-      const blur = (1 - wp) * 4;
+      const op = 0.25 + 0.75 * wp;
+      const wy = (1 - wp) * 0.16;
       el.style.opacity = op.toFixed(3);
       el.style.transform = `translate3d(0, ${wy.toFixed(3)}em, 0)`;
-      el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+      el.style.filter = 'none';
     }
 
     // Odometers driven by scroll
-    const odoP = easeOutCubic(Math.max(0, Math.min(1, (s.p - 0.1) / 0.7)));
+    const odoP = easeOutCubic(Math.max(0, Math.min(1, s.enter * 0.35 + s.p * 1.15)));
     for (let i = 0; i < ABOUT.stats.length; i++) {
       odoRefs.current[i]?.setProgress(odoP);
     }
@@ -103,6 +102,14 @@ export function About({ backRoot }: AboutProps) {
                     </span>
                   ))}
                 </p>
+
+                <div className="about-copy">
+                  {ABOUT.paragraphs.map((para, idx) => (
+                    <p key={idx} className="about-copy__p">
+                      {para}
+                    </p>
+                  ))}
+                </div>
               </div>
 
               <div className="about-stats">
@@ -119,6 +126,7 @@ export function About({ backRoot }: AboutProps) {
                           from={0}
                           to={numVal}
                           decimals={dec}
+                          prefix={st.prefix}
                           suffix={st.suffix}
                         />
                       </div>

@@ -16,16 +16,20 @@ export function Hero({ backRoot }: HeroProps) {
   const frontRef = useRef<HTMLDivElement>(null);
   const roleLineRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
+  const kickerRef = useRef<HTMLParagraphElement>(null);
   const descRef = useRef<HTMLDivElement>(null);
   const hiLineRef = useRef<HTMLSpanElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const availRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const roleLines = roleLineRefs.current.filter(Boolean) as HTMLSpanElement[];
     if (roleLines.length) gsap.set(roleLines, { yPercent: 110 });
     if (eyebrowRef.current) gsap.set(eyebrowRef.current, { y: 18, opacity: 0 });
+    if (kickerRef.current) gsap.set(kickerRef.current, { y: 18, opacity: 0 });
     if (descRef.current) gsap.set(descRef.current, { y: 20, opacity: 0 });
     if (ctaRef.current) gsap.set(ctaRef.current, { y: 20, opacity: 0 });
+    if (availRef.current) gsap.set(availRef.current, { y: 16, opacity: 0 });
   }, []);
 
   useEffect(() => {
@@ -56,7 +60,13 @@ export function Hero({ backRoot }: HeroProps) {
           delay: 0.15,
         });
       }
-      const targets = [eyebrowRef.current, descRef.current, ctaRef.current].filter(Boolean);
+      const targets = [
+        eyebrowRef.current,
+        kickerRef.current,
+        descRef.current,
+        ctaRef.current,
+        availRef.current,
+      ].filter(Boolean);
       if (targets.length) {
         gsap.to(targets, {
           y: 0,
@@ -153,6 +163,10 @@ export function Hero({ backRoot }: HeroProps) {
                 ))}
               </h1>
 
+              <p ref={kickerRef} className="hero-kicker mono">
+                {PERSON.roleKicker}
+              </p>
+
               <div ref={descRef} className="hero-desc-wrap">
                 <p className="hero-desc">{PERSON.tagline}</p>
                 <span ref={hiLineRef} className="hero-desc__underline" aria-hidden="true" />
@@ -168,13 +182,17 @@ export function Hero({ backRoot }: HeroProps) {
                 </MagneticButton>
                 <MagneticButton
                   variant="outline"
-                  href={PERSON.resume}
+                  href={PERSON.resumeIndia}
                   download
                   cursorLabel="PDF"
                 >
                   Download résumé
                 </MagneticButton>
               </div>
+
+              <p ref={availRef} className="hero-avail mono">
+                {PERSON.availability}
+              </p>
             </div>
           </div>
         </div>

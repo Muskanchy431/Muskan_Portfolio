@@ -1,4 +1,5 @@
 export interface StatItem {
+  prefix?: string;
   value: string;
   suffix: string;
   label: string;
@@ -44,14 +45,23 @@ export const PERSON = {
   firstName: 'Muskan',
   fullName: 'Muskan Chaudhary',
   roleLines: ['DATA', 'ANALYST.'] as const,
+  roleKicker: 'Data · Business · Revenue & Commercial Analytics',
   tagline:
     'Data & Business Analyst auditing 100K+ user records and 761K+ behavioral events using SQL, Python, and Power BI to turn churn, pricing leakage, and margin decline into commercial growth.',
+  availability: 'Bengaluru · open to Data, Business & Commercial Analyst roles in India and Nepal',
   email: 'muskanchy.431@gmail.com',
   emailLocal: 'muskanchy.431',
   emailDomain: '@gmail.com',
   github: 'https://github.com/Muskanchy431',
   linkedin: 'https://www.linkedin.com/in/muskan-chaudhary431/',
-  resume: './resume.pdf',
+  // TODO(Muskan): Add Muskan_Chaudhary_Resume_India.pdf and Muskan_Chaudhary_Resume_Nepal.pdf to /public (public/resume.pdf currently exists as fallback)
+  resume: './Muskan_Chaudhary_Resume_India.pdf',
+  resumeIndia: './Muskan_Chaudhary_Resume_India.pdf',
+  resumeNepal: './Muskan_Chaudhary_Resume_Nepal.pdf',
+  locationIndia: 'Bengaluru, Karnataka',
+  phoneIndia: '+91 6360657171',
+  locationNepal: 'Jhapa, Nepal',
+  phoneNepal: '+977 9810319499',
   location: 'Bengaluru, Karnataka',
   year: '2026',
 };
@@ -68,10 +78,16 @@ export const ABOUT = {
     { text: ' that turn multi-table chaos into ' },
     { text: 'commercial clarity.', accent: true },
   ] as ManifestoSegment[],
+  paragraphs: [
+    'In my e-commerce case study across 7 relational tables and 761K events, 2025 revenue fell 12% ($0.81M to $0.71M) and profit dropped 13% ($289K to $252K). Breaking down active buyers, order frequency, and ticket size showed buyers fell 14.1% while AOV rose (~$141 to ~$146)—and 20% discounts cut margin to 19.4% vs 35.5% without discounts.',
+    'Beyond SQL and Power BI audits, I build software that makes analysis harder to get wrong: InsightQ (a client-side React, Pyodide, and SQL analytics platform verified against Python reference calculations on 3 datasets of 20K–138K rows) and ClickFix, my mentor-approved final-year home-services capstone.',
+    'Final-year BCA (Cybersecurity) student at Jain (Deemed-to-be University), Bengaluru (CGPA 8.47/10, 2023–2026), targeting Data Analyst, Business Analyst, and Revenue & Commercial Analytics roles across India and Nepal.',
+  ],
   stats: [
+    { prefix: '$', value: '14.27', suffix: 'M', label: 'Net SaaS Revenue Audited' },
+    { value: '761', suffix: 'K+', label: 'Events Modeled' },
+    { value: '100', suffix: 'K+', label: 'User Records' },
     { value: '8.47', suffix: '/10', label: 'BCA Cybersecurity CGPA' },
-    { value: '761', suffix: 'K+', label: 'Behavioral Events Audited' },
-    { value: '100', suffix: 'K+', label: 'SaaS Users Analyzed' },
   ] as StatItem[],
 };
 
