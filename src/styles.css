@@ -491,8 +491,8 @@ button {
 /* ==================== HERO ==================== */
 .hero-back {
   position: absolute;
-  right: 2.5vw;
-  top: 9.2vh;
+  right: 3vw;
+  top: 10.5vh;
   text-align: right;
   perspective: 800px;
   will-change: opacity;
@@ -501,11 +501,11 @@ button {
 .hero-back__name {
   display: inline-flex;
   font-family: var(--font-display);
-  font-size: min(14vw, 26vh);
+  font-size: min(18.5vw, 36vh);
   line-height: 0.85;
   text-transform: uppercase;
   color: var(--red);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   user-select: none;
 }
 
@@ -601,9 +601,10 @@ button {
 
 .hero-avail {
   margin: 14px 0 0;
+  max-width: min(42ch, 31vw);
   font-size: clamp(10.5px, 0.82vw, 12px);
   color: var(--mute);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 /* ==================== ABOUT ==================== */
@@ -1891,6 +1892,7 @@ button {
 
   .hero-avail {
     margin-top: 8px;
+    max-width: 100%;
     font-size: 9.5px;
   }
 

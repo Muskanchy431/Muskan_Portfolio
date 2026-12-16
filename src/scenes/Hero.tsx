@@ -231,7 +231,7 @@ export function Hero({ backRoot }: HeroProps) {
                 </MagneticButton>
                 <MagneticButton
                   variant="outline"
-                  href={PERSON.resumeIndia}
+                  href="./resume.pdf"
                   download
                   cursorLabel="PDF"
                 >
