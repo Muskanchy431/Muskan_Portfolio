@@ -115,7 +115,7 @@ export const ABOUT = {
   paragraphs: [
     'In my e-commerce case study across 7 relational tables and 761K events, 2025 revenue fell 12% ($0.81M to $0.71M) and profit dropped 13% ($289K to $252K). Breaking down active buyers, order frequency, and ticket size showed buyers fell 14.1% while AOV rose (~$141 to ~$146)—and 20% discounts cut margin to 19.4% vs 35.5% without discounts.',
     'Beyond SQL and Power BI audits, I build software that makes analysis harder to get wrong: InsightQ (a client-side React, Pyodide, and SQL analytics platform verified against Python reference calculations on 3 datasets of 20K–138K rows) and ClickFix, my mentor-approved final-year home-services capstone.',
-    'Final-year BCA (Cybersecurity) student at Jain (Deemed-to-be University), Bengaluru (CGPA 8.47/10, 2023–2026), targeting Data Analyst, Business Analyst, and Revenue & Commercial Analytics roles across India and Nepal.',
+    'BCA (Cybersecurity) graduate of Jain (Deemed-to-be University), Bengaluru (CGPA 8.47/10, 2023–2026), targeting Data Analyst, Business Analyst, and Revenue & Commercial Analytics roles across India and Nepal.',
   ],
   stats: [
     { prefix: '$', value: '14.27', suffix: 'M', label: 'Net SaaS Revenue Audited' },
@@ -290,7 +290,7 @@ export const JOURNEY = {
       year: '2026 · 2023–2026',
       title: 'BCA (CYBERSECURITY)',
       org: 'Jain (Deemed-to-be University), Bengaluru',
-      detail: 'CGPA 8.47 / 10',
+      detail: 'Graduated 2026 · CGPA 8.47 / 10',
     },
     {
       year: '2025 · JULY – AUG',
