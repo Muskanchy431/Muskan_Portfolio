@@ -1,7 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { AWARDS } from '../data';
+import { AWARDS, type CertItem } from '../data';
 import { clamp01, director, easeInOutSine, easeOutCubic, sceneBladeVis } from '../engine/director';
+import { CehCredentialModal } from '../components/CehCredentialModal';
+
+type BadgeCredential = CertItem & { pdfUrl: string; badgeUrl: string };
+
+function isBadgeCredential(cert: CertItem): cert is BadgeCredential {
+  return Boolean(cert.pdfUrl && cert.badgeUrl);
+}
 
 // Dwell-stepped index so each certification rests face-forward when scrolling
 function mapCylinderDwell(p: number, n: number): number {
@@ -17,9 +24,14 @@ function mapCylinderDwell(p: number, n: number): number {
 export function Awards() {
   const frontRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const certCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cylRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cehTriggerRef = useRef<HTMLButtonElement>(null);
   const manualOffsetRef = useRef<number | null>(null);
+  const [isCehModalOpen, setIsCehModalOpen] = useState(false);
+  const cehCredential = AWARDS.certifications.find(isBadgeCredential);
+  const closeCehModal = useCallback(() => setIsCehModalOpen(false), []);
 
   const N = AWARDS.certifications.length;
   const stepDeg = 360 / N;
@@ -111,7 +123,9 @@ export function Awards() {
 
       const activeDot = Math.round(displayIdx) % N;
       for (let i = 0; i < N; i++) {
-        dotRefs.current[i]?.classList.toggle('is-active', i === activeDot);
+        const isActive = i === activeDot;
+        dotRefs.current[i]?.classList.toggle('is-active', isActive);
+        certCardRefs.current[i]?.classList.toggle('is-active', isActive);
       }
     };
 
@@ -158,7 +172,10 @@ export function Awards() {
                   return (
                     <div
                       key={cert.title}
-                      className="cert-card"
+                      ref={(el) => {
+                        certCardRefs.current[i] = el;
+                      }}
+                      className={`cert-card ${i === 0 ? 'is-active' : ''}`}
                       style={{
                         transform: `rotateY(${(stepDeg * i).toFixed(2)}deg) translateZ(360px)`,
                       }}
@@ -172,21 +189,37 @@ export function Awards() {
                         </div>
                         <h3 className="cert-card__title">{cert.title}</h3>
                         {cert.tasks && <p className="cert-card__tasks">{cert.tasks}</p>}
-                        <div className="mono cert-card__year">
-                          {cert.verifyUrl ? (
+                        <div className="cert-card__footer">
+                          {cert.badgeUrl && cert.pdfUrl ? (
+                            <button
+                              ref={cehTriggerRef}
+                              type="button"
+                              className="cert-card__pdf-link"
+                              data-cursor="Open"
+                              aria-label={`View certificate and badge for ${cert.title}`}
+                              aria-haspopup="dialog"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setIsCehModalOpen(true);
+                              }}
+                            >
+                              View Certificate ↗
+                            </button>
+                          ) : cert.pdfUrl ? (
                             <a
-                              href={cert.verifyUrl}
+                              href={cert.pdfUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="cert-card__verify-link"
+                              className="cert-card__pdf-link"
                               data-cursor="Open"
-                              aria-label={`Verify ${cert.title} on Coursera`}
+                              aria-label={`${cert.pdfActionLabel ?? 'View Certificate'} for ${cert.title}`}
+                              onClick={(event) => event.stopPropagation()}
                             >
-                              {cert.footer}
+                              {cert.pdfActionLabel ?? 'View Certificate ↗'}
                             </a>
-                          ) : (
-                            cert.footer
-                          )}
+                          ) : cert.footer ? (
+                            <span className="mono cert-card__year">{cert.footer}</span>
+                          ) : null}
                         </div>
                       </div>
                       <div className="cert-card__face cert-card__face--back" aria-hidden="true">
@@ -218,6 +251,13 @@ export function Awards() {
             </div>
           </div>
         </div>
+        {isCehModalOpen && cehCredential && (
+          <CehCredentialModal
+            credential={cehCredential}
+            triggerRef={cehTriggerRef}
+            onClose={closeCehModal}
+          />
+        )}
       </div>
     </section>
   );

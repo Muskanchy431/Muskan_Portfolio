@@ -163,10 +163,7 @@ export function Contact({ backRoot }: ContactProps) {
                     ))}
                   </h2>
 
-                  <p className="contact-status">
-                    <span className="contact-status__dot" aria-hidden="true" />
-                    <span>Open to Data, Business &amp; Commercial Analyst roles in India and Nepal.</span>
-                  </p>
+                  <p className="contact-tagline">{CONTACT.tagline}</p>
 
                   <div className="contact-actions">
                     <a
@@ -231,18 +228,11 @@ export function Contact({ backRoot }: ContactProps) {
                       ))}
                     </div>
 
-                    {/* Col 3: Résumé PDF + Back to top */}
-                    <div className="contact-bar__col contact-bar__col--resume">
-                      <a
-                        href={activeRegion.resumeUrl}
-                        download
-                        className="contact-bar-link"
-                        data-cursor="PDF"
-                        aria-label={`Download ${activeRegion.resumeLabel}`}
-                      >
-                        <span>{activeRegion.resumeLabel}</span>
-                        <span aria-hidden="true">↓</span>
-                      </a>
+                    {/* Col 3: Back to top */}
+                    <div
+                      className="contact-bar__col contact-bar__col--resume"
+                      style={{ width: '100%', justifyContent: 'flex-end' }}
+                    >
                       <button
                         type="button"
                         className="contact-top-btn mono"

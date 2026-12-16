@@ -5,9 +5,21 @@ export interface StatItem {
   label: string;
 }
 
-export const SQL_WEAVER_URL = '';
+export const SQL_WEAVER_URL = 'https://sql-weaver-nhb8nun5i-muskan-55d9.vercel.app/';
 
 export const CEH_STATUS: 'UNSET' | 'certified' | 'trained' = 'certified';
+
+export interface DemoVideo {
+  src: string;
+  title: string;
+  duration: string;
+  liveUrl: string;
+}
+
+export interface ProjectHighlight {
+  label: string;
+  text: string;
+}
 
 export interface ProjectItem {
   num: string;
@@ -16,12 +28,14 @@ export interface ProjectItem {
   badge?: string;
   secondaryBadge?: string;
   description: string;
+  highlights?: ProjectHighlight[];
   chips: string[];
   url: string;
   linkLabel: string;
   comingSoonLabel?: string;
   image?: string;
   imageAlt?: string;
+  demoVideo?: DemoVideo;
   mockType: 'gauge' | 'heatmap' | 'chat' | 'velora' | 'clickfix' | 'sqlweaver';
 }
 
@@ -65,7 +79,10 @@ export interface CertItem {
   title: string;
   issuer: string;
   tasks?: string;
-  footer: string;
+  footer?: string;
+  pdfUrl?: string;
+  pdfActionLabel?: string;
+  badgeUrl?: string;
   verifyUrl?: string;
 }
 
@@ -158,6 +175,12 @@ export const WORK: {
       linkLabel: 'Open live demo ↗',
       image: './projects/insightq.webp',
       imageAlt: 'InsightQ Executive Dashboard showing Retail Sales KPIs, confidence recommendations, and 99/100 data trust score',
+      demoVideo: {
+        src: '/videos/insightq-demo.mp4',
+        title: 'InsightQ — 52s Narrated Product Walkthrough',
+        duration: '0:52',
+        liveUrl: 'https://insightq-nu.vercel.app/',
+      },
       mockType: 'chat',
     },
     {
@@ -172,6 +195,12 @@ export const WORK: {
       linkLabel: 'Open live dashboard ↗',
       image: './projects/velora.webp',
       imageAlt: 'Velora Hub Customer Intelligence dashboard overview showing workflow navigation and dataset uploader',
+      demoVideo: {
+        src: '/videos/velora-hub-demo.mp4',
+        title: 'Velora Hub — 53s Narrated Product Walkthrough',
+        duration: '0:53',
+        liveUrl: 'https://velora-hub-dashboard.vercel.app/',
+      },
       mockType: 'velora',
     },
     {
@@ -194,13 +223,35 @@ export const WORK: {
       subSection: 'builds',
       num: '04',
       category: 'NL-to-SQL Engine',
-      badge: 'In development',
+      badge: 'Shipped · Live',
       title: 'SQL Weaver — Natural-Language-to-SQL Engine',
       description:
-        'Ask a question in plain English; get a SQL query, its results and the logic behind them, for any dataset you upload. Verified answers over plausible guesses.',
-      chips: ['NL-to-SQL', 'Query Results', 'Logic Breakdown', 'Dataset Upload'],
+        'In-browser natural-language-to-SQL engine turning plain-English questions into verified SQLite queries and live results—zero external API keys. Upload multi-sheet CSV, Excel, or ODS files (up to 500K rows/sheet) via sql.js WebAssembly.',
+      highlights: [
+        {
+          label: 'Deterministic Semantic Compiler:',
+          text: 'Compiles relational division ("only"), exclusions ("never"), Top-N, MoM/YoY growth, medians, outliers, and Pareto 80/20 directly from schemas.',
+        },
+        {
+          label: 'Full Audit Trail:',
+          text: 'Surfaces inspectable QUERY.SQL, OUTPUT.JSON, and plain-English EXPLAIN.TXT verified from returned rows.',
+        },
+        {
+          label: 'Zero-Backend Privacy & Scale:',
+          text: 'Client-side sql.js WebAssembly worker with schema profiling, row filtering, pagination, and CSV/JSON export.',
+        },
+      ],
+      chips: [
+        'SQLite (sql.js)',
+        'TypeScript',
+        'Semantic SQL Compiler',
+        'WebAssembly',
+        'Multi-Sheet Ingestion',
+        'Data Profiling',
+      ],
       url: SQL_WEAVER_URL,
-      linkLabel: 'Open live ↗',
+      linkLabel: 'Open live workspace ↗',
+      // Optional image hook: add public/sql-weaver-preview.png and set image: './sql-weaver-preview.png' below to swap from the terminal preview.
       mockType: 'sqlweaver',
     },
   ],
@@ -392,6 +443,7 @@ export const AWARDS = {
       title: 'Google Data Analytics Professional Certificate',
       issuer: 'Google via Coursera · June 6, 2025',
       footer: 'Verify ↗',
+      pdfUrl: '/certificates/google-data-analytics-certificate.pdf',
       verifyUrl: 'https://coursera.org/verify/professional-cert/I95PHCDQE6SL',
     },
     {
@@ -399,6 +451,7 @@ export const AWARDS = {
       issuer: 'Deloitte Australia · Forage · June 2025',
       tasks: 'Tasks: data analysis, forensic technology',
       footer: 'Forage verification code: ShDP4S7MoFxpcn8CE',
+      pdfUrl: '/certificates/deloitte-australia-data-analytics-job-simulation.pdf',
     },
     {
       title: 'GenAI Powered Data Analytics Job Simulation',
@@ -406,33 +459,40 @@ export const AWARDS = {
       tasks:
         'Tasks: exploratory data analysis and risk profiling, predicting delinquency with AI, data storytelling for collections strategy, AI-driven collections strategy',
       footer: 'Forage verification code: msp28pHqGYtWn48w7',
+      pdfUrl: '/certificates/tata-genai-data-analytics-job-simulation.pdf',
     },
     {
       title: 'Oracle Fusion Cloud Applications HCM Certified Foundations Associate',
       issuer: 'Oracle University · March 31, 2025',
       footer: 'Certificate ID: 101405345OMBPHCMCFA1',
+      pdfUrl: '/certificates/oracle-hcm-foundations-associate-certificate.pdf',
     },
     (CEH_STATUS as string) === 'certified'
       ? {
           title: 'Certified Ethical Hacker (CEH)',
           issuer: 'EC-Council · Issued April 22, 2026',
           footer: 'Certification no. ECC2867031945',
+          pdfUrl: '/certificates/ec-council-ceh-certificate.pdf',
+          badgeUrl: '/certificates/ec-council-ceh-badge.png',
         }
       : (CEH_STATUS as string) === 'trained'
         ? {
             title: 'CEH — training completed',
             issuer: 'EC-Council',
             footer: 'EC-Council CEH Trained badge',
+            pdfUrl: '/certificates/ec-council-ceh-certificate.pdf',
           }
         : {
             title: 'Certified Ethical Hacker (CEH) — pending verification',
             issuer: 'EC-Council',
             footer: 'Owner verification pending (ECC2867031945)',
+            pdfUrl: '/certificates/ec-council-ceh-certificate.pdf',
           },
     {
       title: 'Letter of Recommendation — Top Performance',
       issuer: 'Prodigy InfoTech · 2025',
-      footer: 'Available on request',
+      pdfUrl: '/certificates/prodigy-infotech-lor.pdf',
+      pdfActionLabel: 'View Letter ↗',
     },
     {
       title: 'BCA (Cybersecurity) · CGPA 8.47 / 10',
@@ -445,7 +505,7 @@ export const AWARDS = {
 export const CONTACT = {
   label: 'Contact',
   headlineLines: ["LET'S", 'TALK'] as const,
-  availability: 'Open to Data Analyst and Business Analyst roles in India and Nepal',
+  tagline: "Bring me messy data. I'll bring you decisions.",
   regions: {
     india: {
       id: 'india' as const,
