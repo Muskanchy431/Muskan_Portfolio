@@ -82,7 +82,7 @@ export const PERSON = {
   emailDomain: '@gmail.com',
   github: 'https://github.com/Muskanchy431',
   linkedin: 'https://www.linkedin.com/in/muskan-chaudhary431/',
-  // TODO(Muskan): Add Muskan_Chaudhary_Resume_India.pdf and Muskan_Chaudhary_Resume_Nepal.pdf to /public (public/resume.pdf currently exists as fallback)
+  // Regional résumé PDFs in /public (Muskan_Chaudhary_Resume_India.pdf & Muskan_Chaudhary_Resume_Nepal.pdf)
   resume: './Muskan_Chaudhary_Resume_India.pdf',
   resumeIndia: './Muskan_Chaudhary_Resume_India.pdf',
   resumeNepal: './Muskan_Chaudhary_Resume_Nepal.pdf',

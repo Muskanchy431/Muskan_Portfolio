@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { PERSON } from '../data';
@@ -9,6 +9,23 @@ import { director } from '../engine/director';
 interface HeroProps {
   backRoot: HTMLElement | null;
 }
+
+const RESUME_OPTIONS = [
+  {
+    id: 'india',
+    label: 'India résumé',
+    sub: `${PERSON.locationIndia} · PDF`,
+    href: PERSON.resumeIndia,
+    filename: 'Muskan_Chaudhary_Resume_India.pdf',
+  },
+  {
+    id: 'nepal',
+    label: 'Nepal résumé',
+    sub: `${PERSON.locationNepal} · PDF`,
+    href: PERSON.resumeNepal,
+    filename: 'Muskan_Chaudhary_Resume_Nepal.pdf',
+  },
+] as const;
 
 export function Hero({ backRoot }: HeroProps) {
   const backRef = useRef<HTMLDivElement>(null);
@@ -22,6 +39,10 @@ export function Hero({ backRoot }: HeroProps) {
   const hiLineRef = useRef<HTMLSpanElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const availRef = useRef<HTMLParagraphElement>(null);
+  const resumeMenuRef = useRef<HTMLDetailsElement>(null);
+  const resumeSummaryRef = useRef<HTMLElement>(null);
+  const resumePanelRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -160,6 +181,86 @@ export function Hero({ backRoot }: HeroProps) {
 
   const nameChars = PERSON.firstName.toUpperCase().split('');
 
+  const closeResumeMenu = (restoreFocus = false) => {
+    const details = resumeMenuRef.current;
+    if (details && details.open) details.open = false;
+    setMenuOpen(false);
+    if (restoreFocus) resumeSummaryRef.current?.focus();
+  };
+
+  useEffect(() => {
+    const summaryEl = resumeSummaryRef.current;
+    if (!summaryEl) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const qx = gsap.quickTo(summaryEl, 'x', { duration: 0.65, ease: 'elastic.out(1, 0.4)' });
+    const qy = gsap.quickTo(summaryEl, 'y', { duration: 0.65, ease: 'elastic.out(1, 0.4)' });
+    const onMove = (e: PointerEvent) => {
+      const r = summaryEl.getBoundingClientRect();
+      qx((e.clientX - (r.left + r.width / 2)) * 0.35);
+      qy((e.clientY - (r.top + r.height / 2)) * 0.35);
+    };
+    const onLeave = () => {
+      qx(0);
+      qy(0);
+    };
+    summaryEl.addEventListener('pointermove', onMove);
+    summaryEl.addEventListener('pointerleave', onLeave);
+    return () => {
+      summaryEl.removeEventListener('pointermove', onMove);
+      summaryEl.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      const details = resumeMenuRef.current;
+      if (details && !details.contains(e.target as Node)) {
+        details.open = false;
+        setMenuOpen(false);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const details = resumeMenuRef.current;
+        if (details) details.open = false;
+        setMenuOpen(false);
+        resumeSummaryRef.current?.focus();
+        return;
+      }
+
+      const panel = resumePanelRef.current;
+      if (!panel) return;
+      const items = Array.from(panel.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]'));
+      if (!items.length) return;
+      const idx = items.indexOf(document.activeElement as HTMLAnchorElement);
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(idx + 1 + items.length) % items.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(idx - 1 + items.length) % items.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
   return (
     <>
       {backRoot &&
@@ -229,14 +330,95 @@ export function Hero({ backRoot }: HeroProps) {
                 >
                   See my work ↘
                 </MagneticButton>
-                <MagneticButton
-                  variant="outline"
-                  href="./resume.pdf"
-                  download
-                  cursorLabel="PDF"
+                <details
+                  ref={resumeMenuRef}
+                  className="resume-menu"
+                  onToggle={(e) => {
+                    const el = e.currentTarget;
+                    const nextOpen = el.open;
+                    if (nextOpen) {
+                      document.querySelectorAll<HTMLDetailsElement>('details.resume-menu[open]').forEach((other) => {
+                        if (other !== el) other.open = false;
+                      });
+                    }
+                    setMenuOpen(nextOpen);
+                  }}
                 >
-                  Download résumé
-                </MagneticButton>
+                  <summary
+                    ref={resumeSummaryRef}
+                    className="mag-btn mag-btn--outline resume-menu__trigger"
+                    data-cursor="Choose"
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const details = resumeMenuRef.current;
+                        if (details && !details.open) {
+                          details.open = true;
+                          setMenuOpen(true);
+                        }
+                        requestAnimationFrame(() => {
+                          const items = resumePanelRef.current?.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]');
+                          if (!items || !items.length) return;
+                          (e.key === 'ArrowUp' ? items[items.length - 1] : items[0]).focus();
+                        });
+                      }
+                    }}
+                  >
+                    <span className="mag-btn__fill" aria-hidden="true" />
+                    <span className="mag-btn__viewport">
+                      <span className="mag-btn__roll">
+                        <span>Download résumé</span>
+                        <span aria-hidden="true">Download résumé</span>
+                      </span>
+                    </span>
+                  </summary>
+
+                  <div
+                    ref={resumePanelRef}
+                    className="resume-menu__panel"
+                    role="menu"
+                    aria-label="Choose regional résumé PDF"
+                  >
+                    {RESUME_OPTIONS.map((opt) => (
+                      <div key={opt.id} className="resume-menu__row">
+                        <a
+                          href={opt.href}
+                          target="_blank"
+                          rel="noopener"
+                          role="menuitem"
+                          className="resume-menu__item-main"
+                          data-cursor="Open"
+                          onClick={() => closeResumeMenu()}
+                        >
+                          <span className="resume-menu__title">{opt.label}</span>
+                          <span className="resume-menu__sub mono">{opt.sub}</span>
+                        </a>
+                        <a
+                          href={opt.href}
+                          download={opt.filename}
+                          role="menuitem"
+                          className="resume-menu__dl"
+                          aria-label={`Download ${opt.label} PDF`}
+                          title={`Download ${opt.label} PDF`}
+                          data-cursor="PDF"
+                          onClick={() => closeResumeMenu()}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path
+                              d="M8 2.5v7.5m0 0L4.75 6.75M8 10l3.25-3.25M3 13h10"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </details>
               </div>
 
               <p ref={availRef} className="hero-avail mono">

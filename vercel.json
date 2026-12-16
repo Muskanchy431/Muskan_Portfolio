@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/resume.pdf",
+      "destination": "/Muskan_Chaudhary_Resume_India.pdf",
+      "permanent": true
+    }
+  ]
+}

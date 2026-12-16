@@ -594,9 +594,138 @@ button {
 }
 
 .hero-cta {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
+  z-index: 20;
+}
+
+.resume-menu {
+  position: relative;
+  display: inline-block;
+  z-index: 30;
+}
+
+.resume-menu__trigger {
+  list-style: none;
+  cursor: pointer;
+}
+
+.resume-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.resume-menu[open] .resume-menu__trigger {
+  border-color: #d40000;
+}
+
+.resume-menu[open] .resume-menu__trigger:hover,
+.resume-menu[open] .resume-menu__trigger:focus-visible {
+  color: #ffffff;
+}
+
+@keyframes resumeMenuIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.resume-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 316px;
+  width: max-content;
+  max-width: min(360px, 90vw);
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 13, 13, 0.14);
+  box-shadow: 0 18px 42px rgba(13, 13, 13, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 40;
+}
+
+.resume-menu[open] .resume-menu__panel {
+  animation: resumeMenuIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.resume-menu__row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.resume-menu__item-main {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.resume-menu__title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.resume-menu__sub {
+  font-size: 11px;
+  color: var(--mute);
+  letter-spacing: 0.03em;
+  transition: color 0.16s ease;
+}
+
+.resume-menu__item-main:hover,
+.resume-menu__item-main:focus-visible {
+  background: rgba(204, 0, 0, 0.08);
+  color: #c20000;
+}
+
+.resume-menu__item-main:hover .resume-menu__sub,
+.resume-menu__item-main:focus-visible .resume-menu__sub {
+  color: #a30000;
+}
+
+.resume-menu__dl {
+  flex: 0 0 48px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(13, 13, 13, 0.12);
+  background: #fafafa;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.resume-menu__dl:hover,
+.resume-menu__dl:focus-visible {
+  background: #cc0000;
+  border-color: #cc0000;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-menu[open] .resume-menu__panel {
+    animation: none;
+  }
 }
 
 .hero-avail {
@@ -1932,6 +2061,12 @@ button {
     font-size: 13px;
   }
 
+  .resume-menu__panel {
+    top: auto;
+    bottom: calc(100% + 8px);
+    min-width: 296px;
+  }
+
   .about-col {
     left: 6vw;
     right: 6vw;
@@ -2171,6 +2306,17 @@ button {
 }
 
 @media (max-width: 480px) {
+  .resume-menu {
+    position: static;
+  }
+
+  .resume-menu__panel {
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
   .work-intern-grid {
     grid-template-columns: 1fr;
   }
