@@ -7,8 +7,7 @@ export interface StatItem {
 
 export const SQL_WEAVER_URL = '';
 
-// TODO(Muskan): Verify CEH status at https://aspen.eccouncil.org/Verify using ECC2867031945 and set to 'certified' or 'trained' before releasing.
-export const CEH_STATUS: 'UNSET' | 'certified' | 'trained' = 'UNSET';
+export const CEH_STATUS: 'UNSET' | 'certified' | 'trained' = 'certified';
 
 export interface ProjectItem {
   num: string;
@@ -168,8 +167,7 @@ export const WORK: {
       title: 'Velora Hub — Customer Intelligence Dashboard',
       description:
         'Customer intelligence dashboard featuring Executive Workflows (Overview, Customers, Segments, Investigator, Actions, Reports) and Governance views (Analytics, Predictions, Alerts, Journeys). Supports CSV, XLSX, TSV, and JSON uploads up to 100K rows plus sample datasets.',
-      // TODO(Muskan): Replace with exact verified stack from the Velora Hub repository once public
-      chips: ['Interactive dashboard'],
+      chips: ['React', 'TypeScript', 'Recharts', 'tRPC'],
       url: 'https://velora-hub-dashboard.vercel.app/',
       linkLabel: 'Open live dashboard ↗',
       image: './projects/velora.webp',
