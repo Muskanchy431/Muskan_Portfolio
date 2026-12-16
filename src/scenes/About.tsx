@@ -29,11 +29,11 @@ export function About({ backRoot }: AboutProps) {
     return out;
   }, []);
 
-  const wasHiddenRef = useRef(true);
+  const wasHiddenRef = useRef<boolean | null>(null);
   const revealedRef = useRef(false);
   const warmedRef = useRef(false);
-  const lastVisRef = useRef('hidden');
-  const lastPeRef = useRef('none');
+  const lastVisRef = useRef('');
+  const lastPeRef = useRef('');
   const lastOpRef = useRef('');
   const lastBackTxRef = useRef('');
   const lastColTyRef = useRef('');
@@ -59,7 +59,7 @@ export function About({ backRoot }: AboutProps) {
     }
 
     const hidden = vis <= 0.005;
-    if (hidden && wasHiddenRef.current) return;
+    if (hidden && wasHiddenRef.current === true) return;
     wasHiddenRef.current = hidden;
 
     const enterEase = easeOutCubic(s.enter);

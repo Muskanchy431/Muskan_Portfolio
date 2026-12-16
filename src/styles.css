@@ -265,12 +265,15 @@ button {
   transition: color 0.35s ease;
 }
 
-.hud__logo-reg {
-  color: var(--red);
-  font-size: 14px;
-  line-height: 1;
-  margin-top: 2px;
-  transition: color 0.35s ease;
+.hud__logo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-top: 3px;
+  margin-left: 2px;
+  flex: 0 0 auto;
+  transition: background-color 0.35s ease;
 }
 
 .hud__nav {
@@ -343,7 +346,7 @@ button {
 }
 
 .hud--on-red .hud__logo { color: #ffffff; }
-.hud--on-red .hud__logo-reg { color: #ffffff; }
+.hud--on-red .hud__logo-dot { background: #ffffff; }
 .hud--on-red .hud__nav {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.28);
@@ -1859,7 +1862,7 @@ button {
 .contact-copy-pill {
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.28);
+  background: #8f0000;
   border: 1px solid rgba(255, 255, 255, 0.72);
   color: #ffffff;
   font-size: 11px;
@@ -2457,11 +2460,13 @@ button {
   }
 
   .contact-right-col .contact-actions {
-    display: none;
+    justify-content: center;
   }
 
-  .contact-email-btn--inline {
-    display: inline-flex;
+  .contact-email-btn {
+    height: 36px;
+    padding: 0 18px;
+    font-size: 12.5px;
   }
 
   .contact-left-col {
@@ -2480,12 +2485,6 @@ button {
   .contact-left-email {
     justify-content: center;
     gap: 8px;
-  }
-
-  .contact-email-btn--inline {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 12px;
   }
 
   .contact-email {

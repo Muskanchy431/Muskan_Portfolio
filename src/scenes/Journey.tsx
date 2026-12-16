@@ -100,10 +100,11 @@ export function Journey({ backRoot }: JourneyProps) {
                 <span> — {JOURNEY.label}</span>
               </div>
 
-              <h2 className="journey-title">
+              <h2 className="journey-title" aria-label="Learning out loud.">
                 {JOURNEY.titleLines.map((line, idx) => (
                   <span key={line} className={idx === 1 ? 'is-red' : ''}>
                     {line}
+                    {idx === 0 && <span className="sr-only"> </span>}
                   </span>
                 ))}
               </h2>

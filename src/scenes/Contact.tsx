@@ -134,16 +134,10 @@ export function Contact({ backRoot }: ContactProps) {
                       href={`mailto:${PERSON.email}`}
                       className="contact-email"
                       data-cursor="Write"
+                      aria-label={`Email ${PERSON.fullName} at ${PERSON.email}`}
                     >
                       {PERSON.email}
                       <span className="contact-email__line" aria-hidden="true" />
-                    </a>
-                    <a
-                      href={`mailto:${PERSON.email}`}
-                      className="contact-email-btn contact-email-btn--inline"
-                      data-cursor="Write"
-                    >
-                      <span>Email me ↗</span>
                     </a>
                     <button
                       type="button"
@@ -158,11 +152,12 @@ export function Contact({ backRoot }: ContactProps) {
 
                 {/* Right column: heading beside portrait, availability dot + primary CTA */}
                 <div className="contact-right-col">
-                  <h2 ref={headlineRef} className="contact-headline">
+                  <h2 ref={headlineRef} className="contact-headline" aria-label="Let's talk">
                     {CONTACT.headlineLines.map((line, idx) => (
                       <span key={line} className="contact-headline__mask">
                         <span className={`contact-headline__line contact-headline__line--${idx + 1}`}>
                           {line}
+                          {idx === 0 && <span className="sr-only"> </span>}
                         </span>
                       </span>
                     ))}
@@ -179,17 +174,10 @@ export function Contact({ backRoot }: ContactProps) {
                       href={`mailto:${PERSON.email}`}
                       className="contact-email-btn"
                       data-cursor="Write"
+                      aria-label={`Send an email to ${PERSON.email}`}
                     >
                       <span>Email me ↗</span>
                     </a>
-                    <button
-                      type="button"
-                      className="contact-copy-pill mono"
-                      onClick={handleCopyEmail}
-                      aria-label="Copy email address to clipboard"
-                    >
-                      {copied ? 'Copied ✓' : 'Copy email'}
-                    </button>
                   </div>
                 </div>
               </div>
@@ -235,6 +223,7 @@ export function Contact({ backRoot }: ContactProps) {
                           rel="noreferrer"
                           className="contact-bar-link"
                           data-cursor={item.cursor}
+                          aria-label={`Open ${PERSON.fullName}'s ${item.label} profile`}
                         >
                           <span>{item.label}</span>
                           <span aria-hidden="true">↗</span>
@@ -249,6 +238,7 @@ export function Contact({ backRoot }: ContactProps) {
                         download
                         className="contact-bar-link"
                         data-cursor="PDF"
+                        aria-label={`Download ${activeRegion.resumeLabel}`}
                       >
                         <span>{activeRegion.resumeLabel}</span>
                         <span aria-hidden="true">↓</span>

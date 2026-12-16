@@ -137,7 +137,7 @@ export const WORK: {
       id: 'work-builds',
       num: '02.1',
       title: 'AI & Product Builds',
-      lead: "I don't only analyse data. I build tools that make analysis faster and harder to get wrong.",
+      lead: "I don't only analyze data. I build tools that make analysis faster and harder to get wrong.",
     },
     {
       id: 'work-cases',

@@ -43,6 +43,11 @@ export function Hero({ backRoot }: HeroProps) {
   const resumeSummaryRef = useRef<HTMLElement>(null);
   const resumePanelRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -298,7 +303,7 @@ export function Hero({ backRoot }: HeroProps) {
                 Hi, I&apos;m <span className="hero-eyebrow__name">{PERSON.fullName}</span> —
               </p>
 
-              <h1 className="hero-title">
+              <h1 className="hero-title" aria-label="Muskan Chaudhary — Data Analyst">
                 {PERSON.roleLines.map((line, i) => (
                   <span key={line} className="hero-title__mask">
                     <span
@@ -309,6 +314,7 @@ export function Hero({ backRoot }: HeroProps) {
                     >
                       {line}
                     </span>
+                    {i === 0 && <span className="sr-only"> </span>}
                   </span>
                 ))}
               </h1>
@@ -347,6 +353,7 @@ export function Hero({ backRoot }: HeroProps) {
                   <summary
                     ref={resumeSummaryRef}
                     className="mag-btn mag-btn--outline resume-menu__trigger"
+                    aria-label="Download résumé"
                     data-cursor="Choose"
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
@@ -370,7 +377,7 @@ export function Hero({ backRoot }: HeroProps) {
                     <span className="mag-btn__viewport">
                       <span className="mag-btn__roll">
                         <span>Download résumé</span>
-                        <span aria-hidden="true">Download résumé</span>
+                        {mounted && <span aria-hidden="true">Download résumé</span>}
                       </span>
                     </span>
                   </summary>
@@ -382,7 +389,7 @@ export function Hero({ backRoot }: HeroProps) {
                     aria-label="Choose regional résumé PDF"
                   >
                     {RESUME_OPTIONS.map((opt) => (
-                      <div key={opt.id} className="resume-menu__row">
+                      <div key={opt.id} className="resume-menu__row" role="none">
                         <a
                           href={opt.href}
                           target="_blank"

@@ -302,10 +302,11 @@ export function Skills({ backRoot, frontRoot }: SkillsProps) {
                 <span className="section-label__num">(04)</span>
                 <span> — {SKILLS.label}</span>
               </div>
-              <h2 className="skills-title">
+              <h2 className="skills-title" aria-label="Everything in orbit.">
                 {SKILLS.titleLines.map((line, idx) => (
                   <span key={line} className={idx === 1 ? 'is-red' : ''}>
                     {line}
+                    {idx === 0 && <span className="sr-only"> </span>}
                   </span>
                 ))}
               </h2>

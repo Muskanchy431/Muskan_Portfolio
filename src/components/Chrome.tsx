@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { PERSON } from '../data';
 import { director, SCENES } from '../engine/director';
@@ -29,6 +29,11 @@ export function MagneticButton({
   className = '',
 }: MagneticButtonProps) {
   const btnRef = useRef<HTMLElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const el = btnRef.current;
@@ -61,7 +66,7 @@ export function MagneticButton({
       <span className="mag-btn__viewport">
         <span className="mag-btn__roll">
           <span>{children}</span>
-          <span aria-hidden="true">{children}</span>
+          {mounted && <span aria-hidden="true">{children}</span>}
         </span>
       </span>
     </>
@@ -75,6 +80,7 @@ export function MagneticButton({
         download={download}
         target={target}
         rel={rel}
+        aria-label={children}
         data-cursor={cursorLabel}
         onClick={onClick}
         className={`mag-btn mag-btn--${variant} ${className}`}
@@ -88,6 +94,7 @@ export function MagneticButton({
     <button
       ref={btnRef as React.RefObject<HTMLButtonElement>}
       type="button"
+      aria-label={children}
       data-cursor={cursorLabel}
       onClick={onClick}
       className={`mag-btn mag-btn--${variant} ${className}`}
@@ -118,7 +125,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
     const finishImmediately = () => {
       if (doneRef.current) return;
       doneRef.current = true;
-      if (rootRef.current) rootRef.current.style.display = 'none';
+      if (rootRef.current) {
+        rootRef.current.style.display = 'none';
+        rootRef.current.setAttribute('inert', '');
+      }
       director.start();
       (window as unknown as { __portfolioIntroDone?: boolean }).__portfolioIntroDone = true;
       window.dispatchEvent(new CustomEvent('portfolio:intro'));
@@ -168,7 +178,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
             if (rootRef.current) rootRef.current.style.pointerEvents = 'none';
             const tl = gsap.timeline({
               onComplete: () => {
-                if (rootRef.current) rootRef.current.style.display = 'none';
+                if (rootRef.current) {
+                  rootRef.current.style.display = 'none';
+                  rootRef.current.setAttribute('inert', '');
+                }
                 director.start();
                 onComplete();
               },
@@ -214,15 +227,15 @@ export function Preloader({ onComplete }: PreloaderProps) {
   }, [onComplete]);
 
   return (
-    <div ref={rootRef} className="preloader" aria-hidden="true">
+    <div ref={rootRef} className="preloader" aria-hidden="true" role="presentation">
       <div ref={topRef} className="preloader__half preloader__half--top" />
       <div ref={botRef} className="preloader__half preloader__half--bot" />
       <div className="preloader__center">
         <div ref={topLineRef} className="mono preloader__meta">
           {PERSON.fullName} — {PERSON.year}
         </div>
-        <div ref={countRef} className="preloader__count">
-          000
+        <div ref={countRef} className="preloader__count" aria-hidden="true">
+          {' '}
         </div>
         <div ref={botLineRef} className="mono preloader__meta">
           Data &amp; Business Analytics Portfolio
@@ -274,11 +287,12 @@ export function Hud() {
       <button
         type="button"
         className="hud__logo"
+        aria-label={`${PERSON.firstName} — Back to top`}
         data-cursor="Top"
         onClick={() => director.scrollToScene('hero')}
       >
         <span className="hud__logo-name">{PERSON.firstName}</span>
-        <span className="hud__logo-reg">®</span>
+        <span className="hud__logo-dot" aria-hidden="true" />
       </button>
 
       <nav className="hud__nav" aria-label="Section navigation">
@@ -299,9 +313,7 @@ export function Hud() {
       </nav>
 
       <div className="hud__progress" aria-hidden="true">
-        <span ref={pctRef} className="mono hud__pct">
-          00%
-        </span>
+        <span ref={pctRef} className="mono hud__pct" aria-hidden="true" />
         <span className="hud__rail">
           <span ref={railFillRef} className="hud__rail-fill" />
         </span>

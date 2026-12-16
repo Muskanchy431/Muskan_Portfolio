@@ -10,7 +10,7 @@ const CASE_HOOKS: Record<string, string> = {
   'Product Analytics & SaaS Growth Analysis':
     'Audited 100,000 users and $14.27M net revenue across product events, transactions, and support tickets.',
   'E-Commerce Revenue Decline & Profitability':
-    'Analysed 7 relational tables (20K customers, 33.6K orders, 120K sessions) behind the 2025 revenue drop.',
+    'Analyzed 7 relational tables (20K customers, 33.6K orders, 120K sessions) behind the 2025 revenue drop.',
 };
 
 const INTERNSHIP_TILES = [
@@ -207,6 +207,7 @@ export function Work(_props: WorkProps) {
                         rel="noreferrer"
                         className="work-cta"
                         data-cursor="Open"
+                        aria-label={`${item.linkLabel.replace(/[↗→↓]+/g, '').trim()} — ${item.title}`}
                       >
                         {item.linkLabel}
                       </a>
@@ -281,6 +282,7 @@ export function Work(_props: WorkProps) {
                         rel="noreferrer"
                         className="work-cta"
                         data-cursor="Open"
+                        aria-label={`View ${item.title} case study on GitHub`}
                       >
                         {item.linkLabel}
                       </a>
@@ -323,6 +325,7 @@ export function Work(_props: WorkProps) {
                     rel="noreferrer"
                     className="work-cta"
                     data-cursor="Open"
+                    aria-label="View all four Prodigy InfoTech case studies on GitHub"
                   >
                     {internshipCase.linkLabel}
                   </a>
@@ -337,6 +340,7 @@ export function Work(_props: WorkProps) {
                       rel="noreferrer"
                       className="work-intern-tile"
                       data-cursor="Open"
+                      aria-label={`View ${tile.title} (${tile.dataset}) on GitHub`}
                     >
                       <span className="work-intern-tile__title">{tile.title}</span>
                       <span className="work-intern-tile__meta mono">{tile.dataset}</span>
