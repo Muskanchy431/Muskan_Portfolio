@@ -12,8 +12,9 @@ export interface ProjectItem {
   category: string;
   title: string;
   badge?: string;
+  secondaryBadge?: string;
   description: string;
-  chips: [string, string, string, string];
+  chips: string[];
   url: string;
   linkLabel: string;
   comingSoonLabel?: string;
@@ -32,7 +33,7 @@ export interface CaseStudyItem {
   title: string;
   question: string;
   found: string;
-  rootCause: string;
+  likelyDriver: string;
   recommendation: string;
   chips: string[];
   url: string;
@@ -162,7 +163,8 @@ export const WORK: {
       title: 'Velora Hub — Customer Intelligence Dashboard',
       description:
         'Customer intelligence dashboard featuring Executive Workflows (Overview, Customers, Segments, Investigator, Actions, Reports) and Governance views (Analytics, Predictions, Alerts, Journeys). Supports CSV, XLSX, TSV, and JSON uploads up to 100K rows plus sample datasets.',
-      chips: ['CSV / XLSX Upload', 'Segments & Churn', 'Investigator', 'Sample Datasets'],
+      // TODO(Muskan): Replace with exact verified stack from the Velora Hub repository once public
+      chips: ['Interactive dashboard'],
       url: 'https://velora-hub-dashboard.vercel.app/',
       linkLabel: 'Open live dashboard ↗',
       image: './projects/velora.webp',
@@ -174,10 +176,11 @@ export const WORK: {
       num: '03',
       category: 'Home Services Platform',
       badge: 'Final-year project · mentor approved',
+      secondaryBadge: 'Academic capstone · demo data',
       title: 'ClickFix — Home Services Platform',
       description:
-        'Final-year capstone home-services booking platform designed, built, and documented end to end, then approved by my mentor. Features service category filters, verified-only listings, duration and ₹ pricing cards, and booking actions.',
-      chips: ['Service Marketplace', 'Category Filters', 'Pricing Cards', 'Booking Flow'],
+        'Multi-page static web capstone with 20 service categories, city search (Delhi, Mumbai, Bangalore, Hyderabad), professional profiles, a booking form, customer and pro login, three plans (₹0 / ₹399 / ₹1,299/mo with monthly/yearly toggle), and a contact form.',
+      chips: ['HTML', 'CSS', 'JavaScript'],
       url: 'https://clickfix-home-services.vercel.app/index.html#services',
       linkLabel: 'Open live project ↗',
       image: './projects/clickfix.webp',
@@ -187,14 +190,14 @@ export const WORK: {
     {
       subSection: 'builds',
       num: '04',
-      category: 'Coming Soon · NL-to-SQL Engine',
+      category: 'NL-to-SQL Engine',
+      badge: 'In development',
       title: 'SQL Weaver — Natural-Language-to-SQL Engine',
       description:
         'Ask a question in plain English; get a SQL query, its results and the logic behind them, for any dataset you upload. Verified answers over plausible guesses.',
       chips: ['NL-to-SQL', 'Query Results', 'Logic Breakdown', 'Dataset Upload'],
       url: SQL_WEAVER_URL,
-      linkLabel: 'Open live project ↗',
-      comingSoonLabel: 'Live link coming soon',
+      linkLabel: 'Open live ↗',
       mockType: 'sqlweaver',
     },
   ],
@@ -206,8 +209,8 @@ export const WORK: {
       question: 'Where do users drop in onboarding, payments fail or pend, and churn concentrate?',
       found:
         '20.43% drop from dashboard to project creation; $1.27M in failed/pending payments; users with 3+ tickets show 34.64% churn vs 7.65% at 0 tickets (4.5x).',
-      rootCause:
-        'Largest event-reach gap sits at Dashboard to Project (20,029 users), while technical, login, and billing tickets (60.98%) cluster ahead of snapshot churn.',
+      likelyDriver:
+        'Largest event-reach gap is Dashboard to Project (20,029 users); higher snapshot churn is associated with 3+ tickets, and 60.98% of tickets are technical, login, or billing.',
       recommendation:
         'Test a guided first-project checklist, inspect retry outcomes on failed/pending transactions and 75 unpaid accounts, and escalate at the second ticket.',
       chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
@@ -223,32 +226,30 @@ export const WORK: {
       title: 'E-Commerce Revenue Decline & Profitability',
       question: 'What drove 2025 revenue from $0.81M to $0.71M (−12%) and profit from $289K to $252K (−13%)?',
       found:
-        'Active buyers fell 14.14% and orders fell 15.52%, while AOV rose ($141 to $146); 20% discounts yielded 19.43% margin vs 35.53% at 0%.',
-      rootCause:
-        'Volume loss in active buyers spanned all categories alongside cart-to-checkout drop-off (55.09% of cart sessions reached checkout); deeper discounts cut margins.',
+        'Active buyers fell 14.14% and orders fell 15.52%, while AOV rose ($141 to $146); 20% discounts were associated with a 19.43% margin vs 35.53% at 0%.',
+      likelyDriver:
+        'Active buyers dropped across all categories alongside cart-to-checkout drop-off (55.09% of cart sessions reached checkout); 20% discounts were associated with a lower margin (19.43% vs 35.53% at 0%).',
       recommendation:
         'Focus win-back campaigns on lapsed 2024 and one-time buyers, streamline cart-to-checkout flow, and re-evaluate blanket 15%–20% discount tiers.',
       chips: ['Python', 'Power BI', 'Power Query', 'MySQL'],
       url: 'https://github.com/Muskanchy431/ecommerce-revenue-decline-profitability',
       linkLabel: 'View on GitHub ↗',
       image: './case-studies/ecommerce-root-cause.png',
-      imageAlt: 'E-Commerce Revenue Decline Power BI Root Cause Analysis dashboard screenshot',
+      imageAlt: 'E-Commerce Revenue Decline Power BI profitability and driver analysis dashboard screenshot',
       mockType: 'heatmap',
     },
     {
       num: '03',
       category: 'Data Science Internship · Prodigy InfoTech',
-      title: 'Internship Case Studies (4 Repositories)',
-      question: 'What targeting, sentiment, traffic, and growth decisions emerge across four business datasets?',
-      found:
-        'Bank conversion 11.27% across 41K contacts (cellular 14.7% vs tel 5.2%); 75K tweets (30.2% negative); 2,976 traffic intervals (rush 181/15m); 217 countries separated from aggregates (3.02B to 8.14B).',
-      rootCause:
-        'Leakage checks reshaped findings: dropping call duration cut Decision Tree recall from 0.52 to 0.25, and traffic labels were derived circularly from vehicle totals.',
-      recommendation:
-        'Target cellular prior-responders and cap 11+ calls (3.1% conv.), strip aggregates before country ranking, and audit leakage first. Awarded Manager LOR.',
+      title: 'Internship case studies',
+      question:
+        'Four end-to-end Python case studies documented on GitHub with business recommendations — awarded Manager Letter of Recommendation.',
+      found: '',
+      likelyDriver: '',
+      recommendation: '',
       chips: ['Python', 'scikit-learn', 'Pandas', 'NLTK'],
-      url: 'https://github.com/Muskanchy431/Predictive-Marketing-Analytics-Customer-Conversion-Intelligence',
-      linkLabel: 'Primary Repo on GitHub ↗',
+      url: 'https://github.com/Muskanchy431?tab=repositories',
+      linkLabel: 'View all four on GitHub ↗',
       illustrativeLabel: 'Illustrative',
       extraLinks: [
         {

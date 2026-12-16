@@ -172,7 +172,7 @@ export function Work(_props: WorkProps) {
                     </div>
                   ) : (
                     <div className="work-media work-media--placeholder">
-                      <span className="work-media__placeholder-label mono">Preview coming soon</span>
+                      <span className="work-media__placeholder-label mono">SQL Weaver · NL-to-SQL</span>
                     </div>
                   )}
 
@@ -182,6 +182,9 @@ export function Work(_props: WorkProps) {
                         {item.num} · {item.category}
                       </span>
                       {item.badge && <span className="work-badge mono">{item.badge}</span>}
+                      {item.secondaryBadge && (
+                        <span className="work-badge mono">{item.secondaryBadge}</span>
+                      )}
                     </div>
 
                     <h4 className="work-card-title">{item.title}</h4>
@@ -197,11 +200,7 @@ export function Work(_props: WorkProps) {
                       ))}
                     </div>
 
-                    {isComingSoon ? (
-                      <span className="work-cta work-cta--soon">
-                        {item.comingSoonLabel || 'Live link coming soon'}
-                      </span>
-                    ) : (
+                    {!isComingSoon && (
                       <a
                         href={item.url}
                         target="_blank"
@@ -259,8 +258,8 @@ export function Work(_props: WorkProps) {
                         <p className="work-diag-val">{renderBoldMetrics(item.found)}</p>
                       </div>
                       <div className="work-diag-cell">
-                        <span className="work-diag-label mono">ROOT CAUSE</span>
-                        <p className="work-diag-val">{renderBoldMetrics(item.rootCause)}</p>
+                        <span className="work-diag-label mono">LIKELY DRIVER</span>
+                        <p className="work-diag-val">{renderBoldMetrics(item.likelyDriver)}</p>
                       </div>
                       <div className="work-diag-cell">
                         <span className="work-diag-label mono">RECOMMENDATION</span>
@@ -313,9 +312,9 @@ export function Work(_props: WorkProps) {
                         {internshipCase.num} · {internshipCase.category}
                       </span>
                     </div>
-                    <h4 className="work-card-title">Internship case studies</h4>
+                    <h4 className="work-card-title">{internshipCase.title}</h4>
                     <p className="work-intern-card__lead">
-                      Four Python case studies audited for data leakage with business recommendations — awarded Manager Letter of Recommendation.
+                      {internshipCase.question}
                     </p>
                   </div>
                   <a
@@ -325,7 +324,7 @@ export function Work(_props: WorkProps) {
                     className="work-cta"
                     data-cursor="Open"
                   >
-                    View on GitHub ↗
+                    {internshipCase.linkLabel}
                   </a>
                 </div>
 
