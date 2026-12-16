@@ -347,7 +347,9 @@ export function Work(_props: WorkProps) {
                   </div>
 
                   <div className="work-card-foot">
-                    <div className="work-chips-row">
+                    <div
+                      className={`work-chips-row ${item.mockType === 'sqlweaver' ? 'work-chips-row--tight' : ''}`}
+                    >
                       {item.chips.map((ch) => (
                         <span key={ch} className="work-chip mono">
                           {ch}

@@ -1434,6 +1434,16 @@ button {
   gap: 8px;
 }
 
+.work-chips-row--tight {
+  gap: 6px;
+}
+
+.work-chips-row--tight .work-chip {
+  padding: 7px 11px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
 .work-chip {
   padding: 8px 16px;
   border-radius: 999px;

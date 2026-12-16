@@ -223,32 +223,10 @@ export const WORK: {
       subSection: 'builds',
       num: '04',
       category: 'NL-to-SQL Engine',
-      badge: 'Shipped · Live',
       title: 'SQL Weaver — Natural-Language-to-SQL Engine',
       description:
-        'In-browser natural-language-to-SQL engine turning plain-English questions into verified SQLite queries and live results—zero external API keys. Upload multi-sheet CSV, Excel, or ODS files (up to 500K rows/sheet) via sql.js WebAssembly.',
-      highlights: [
-        {
-          label: 'Deterministic Semantic Compiler:',
-          text: 'Compiles relational division ("only"), exclusions ("never"), Top-N, MoM/YoY growth, medians, outliers, and Pareto 80/20 directly from schemas.',
-        },
-        {
-          label: 'Full Audit Trail:',
-          text: 'Surfaces inspectable QUERY.SQL, OUTPUT.JSON, and plain-English EXPLAIN.TXT verified from returned rows.',
-        },
-        {
-          label: 'Zero-Backend Privacy & Scale:',
-          text: 'Client-side sql.js WebAssembly worker with schema profiling, row filtering, pagination, and CSV/JSON export.',
-        },
-      ],
-      chips: [
-        'SQLite (sql.js)',
-        'TypeScript',
-        'Semantic SQL Compiler',
-        'WebAssembly',
-        'Multi-Sheet Ingestion',
-        'Data Profiling',
-      ],
+        'Turns plain-English business questions into verified SQLite queries, live results, and audit explanations across multi-sheet CSV/Excel datasets (up to 500K rows)—compiled and executed entirely in-browser with zero API keys.',
+      chips: ['SQLite (sql.js)', 'TypeScript', 'Semantic Compiler', 'WebAssembly'],
       url: SQL_WEAVER_URL,
       linkLabel: 'Open live workspace ↗',
       // Optional image hook: add public/sql-weaver-preview.png and set image: './sql-weaver-preview.png' below to swap from the terminal preview.
