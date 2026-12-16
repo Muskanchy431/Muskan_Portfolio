@@ -171,10 +171,26 @@ export function Awards() {
                           </span>
                         </div>
                         <h3 className="cert-card__title">{cert.title}</h3>
-                        <div className="mono cert-card__year">{cert.year}</div>
+                        {cert.tasks && <p className="cert-card__tasks">{cert.tasks}</p>}
+                        <div className="mono cert-card__year">
+                          {cert.verifyUrl ? (
+                            <a
+                              href={cert.verifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="cert-card__verify-link"
+                              data-cursor="Open"
+                              aria-label={`Verify ${cert.title} on Coursera`}
+                            >
+                              {cert.footer}
+                            </a>
+                          ) : (
+                            cert.footer
+                          )}
+                        </div>
                       </div>
                       <div className="cert-card__face cert-card__face--back" aria-hidden="true">
-                        <span className="mono cert-card__back-mark">VERIFIED CREDENTIAL</span>
+                        <span className="mono cert-card__back-mark">{cert.issuer}</span>
                       </div>
                     </div>
                   );

@@ -7,6 +7,9 @@ export interface StatItem {
 
 export const SQL_WEAVER_URL = '';
 
+// TODO(Muskan): Verify CEH status at https://aspen.eccouncil.org/Verify using ECC2867031945 and set to 'certified' or 'trained' before releasing.
+export const CEH_STATUS: 'UNSET' | 'certified' | 'trained' = 'UNSET';
+
 export interface ProjectItem {
   num: string;
   category: string;
@@ -62,7 +65,9 @@ export interface AwardCounter {
 export interface CertItem {
   title: string;
   issuer: string;
-  year: string;
+  tasks?: string;
+  footer: string;
+  verifyUrl?: string;
 }
 
 export interface ManifestoSegment {
@@ -296,8 +301,11 @@ export const JOURNEY = {
     {
       year: 'CERTIFICATIONS',
       title: 'CREDENTIALS & SIMULATIONS',
-      org: 'Google · Forage · EC-Council',
-      detail: 'Google Data Analytics Certificate · Forage job simulations (Deloitte Australia & Tata Group GenAI) · Certified Ethical Hacker (CEH)',
+      org: 'Google · Oracle · Forage · EC-Council',
+      detail:
+        (CEH_STATUS as string) === 'trained'
+          ? 'Google Data Analytics Certificate · Oracle Fusion Cloud HCM Foundations Associate · EC-Council CEH (training completed) · Forage job simulations (Deloitte Australia & Tata Group GenAI)'
+          : 'Google Data Analytics Certificate · Oracle Fusion Cloud HCM Foundations Associate · EC-Council CEH · Forage job simulations (Deloitte Australia & Tata Group GenAI)',
     },
   ] as JourneyItem[],
 };
@@ -383,34 +391,55 @@ export const AWARDS = {
   ] as AwardCounter[],
   certifications: [
     {
-      title: 'Data Analytics Professional Certificate',
-      issuer: 'Google',
-      year: 'Certificate',
+      title: 'Google Data Analytics Professional Certificate',
+      issuer: 'Google via Coursera · June 6, 2025',
+      footer: 'Verify ↗',
+      verifyUrl: 'https://coursera.org/verify/professional-cert/I95PHCDQE6SL',
     },
     {
-      title: 'Deloitte Australia Data Analytics',
-      issuer: 'Forage · Job simulation',
-      year: 'Job simulation',
+      title: 'Data Analytics Job Simulation',
+      issuer: 'Deloitte Australia · Forage · June 2025',
+      tasks: 'Tasks: data analysis, forensic technology',
+      footer: 'Forage verification code: ShDP4S7MoFxpcn8CE',
     },
     {
-      title: 'Certified Ethical Hacker (CEH)',
-      issuer: 'EC-Council',
-      year: 'Certification',
+      title: 'GenAI Powered Data Analytics Job Simulation',
+      issuer: 'Tata Group · Forage · June 2025',
+      tasks:
+        'Tasks: exploratory data analysis and risk profiling, predicting delinquency with AI, data storytelling for collections strategy, AI-driven collections strategy',
+      footer: 'Forage verification code: msp28pHqGYtWn48w7',
     },
     {
-      title: 'Tata Group GenAI-Powered Data Analytics',
-      issuer: 'Forage · Job simulation',
-      year: 'Job simulation',
+      title: 'Oracle Fusion Cloud Applications HCM Certified Foundations Associate',
+      issuer: 'Oracle University · March 31, 2025',
+      footer: 'Certificate ID: 101405345OMBPHCMCFA1',
     },
+    (CEH_STATUS as string) === 'certified'
+      ? {
+          title: 'Certified Ethical Hacker (CEH)',
+          issuer: 'EC-Council · Issued April 22, 2026',
+          footer: 'Certification no. ECC2867031945',
+        }
+      : (CEH_STATUS as string) === 'trained'
+        ? {
+            title: 'CEH — training completed',
+            issuer: 'EC-Council',
+            footer: 'EC-Council CEH Trained badge',
+          }
+        : {
+            title: 'Certified Ethical Hacker (CEH) — pending verification',
+            issuer: 'EC-Council',
+            footer: 'Owner verification pending (ECC2867031945)',
+          },
     {
       title: 'Letter of Recommendation — Top Performance',
-      issuer: 'Prodigy InfoTech',
-      year: '2025',
+      issuer: 'Prodigy InfoTech · 2025',
+      footer: 'Available on request',
     },
     {
       title: 'BCA (Cybersecurity) · CGPA 8.47 / 10',
-      issuer: 'Jain University, Bengaluru',
-      year: '2023–2026',
+      issuer: 'Jain (Deemed-to-be University), Bengaluru · 2023–2026',
+      footer: 'Completed 2026',
     },
   ] as CertItem[],
 };
