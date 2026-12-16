@@ -7,10 +7,10 @@ interface WorkProps {
 }
 
 const CASE_HOOKS: Record<string, string> = {
-  'E-Commerce Revenue Decline & Profitability':
-    'Audited 7 relational tables and 20K customers to separate buyer drop-off from discount margin erosion.',
   'Product Analytics & SaaS Growth Analysis':
-    'Diagnosed lifecycle drop-off, failed payments, and support-driven churn across 100K user records.',
+    'Audited 100,000 users and $14.27M net revenue across product events, transactions, and support tickets.',
+  'E-Commerce Revenue Decline & Profitability':
+    'Analysed 7 relational tables (20K customers, 33.6K orders, 120K sessions) behind the 2025 revenue drop.',
 };
 
 const INTERNSHIP_TILES = [
@@ -36,7 +36,7 @@ const INTERNSHIP_TILES = [
   },
 ];
 
-// Bold verified metrics inside case study diagnostic lines cleanly
+// Bold verified numbers & percentages inside diagnostic blocks cleanly
 const METRIC_RE = /(~?\$?\d[\d.,]*[KMkmx%+]*(?:\+)?)/g;
 
 function renderBoldMetrics(text: string) {
@@ -67,15 +67,22 @@ export function Work(_props: WorkProps) {
       return;
     }
 
+    let remaining = [...targets];
     const revealVisible = () => {
+      if (!remaining.length) return;
       const vh = window.innerHeight || 900;
-      for (const el of targets) {
+      const next: HTMLElement[] = [];
+      for (const el of remaining) {
         if (el.classList.contains('is-inview')) continue;
         const r = el.getBoundingClientRect();
         if (r.top < vh * 0.98) {
           el.classList.add('is-inview');
+          io?.unobserve(el);
+        } else {
+          next.push(el);
         }
       }
+      remaining = next;
     };
 
     let io: IntersectionObserver | null = null;
@@ -88,16 +95,27 @@ export function Work(_props: WorkProps) {
               io?.unobserve(entry.target);
             }
           }
+          remaining = remaining.filter((el) => !el.classList.contains('is-inview'));
         },
         { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
       );
       targets.forEach((el) => io?.observe(el));
     } else {
       targets.forEach((el) => el.classList.add('is-inview'));
+      remaining = [];
     }
 
-    const unsub = director.subscribe(() => {
+    let lastY = -9999;
+    let unsub = () => {};
+    unsub = director.subscribe((state) => {
+      if (!remaining.length) {
+        unsub();
+        return;
+      }
+      if (Math.abs(state.y - lastY) < 120) return;
+      lastY = state.y;
       revealVisible();
+      if (!remaining.length) unsub();
     });
     revealVisible();
 
@@ -125,11 +143,12 @@ export function Work(_props: WorkProps) {
           </h2>
         </header>
 
-        {/* 02A — AI & Product Builds */}
+        {/* 02.1 — AI & Product Builds */}
         <div id={buildsSub.id} className="work-subsection">
           <div className="work-subhead work-reveal">
-            <h3 className="work-subhead__title">
-              <span className="is-red">{buildsSub.num}</span> — {buildsSub.title}
+            <h3 className="work-subhead__row">
+              <span className="work-subhead__pill mono">{buildsSub.num}</span>
+              <span className="work-subhead__title">{buildsSub.title}</span>
             </h3>
             <p className="work-subhead__lead">{buildsSub.lead}</p>
           </div>
@@ -153,26 +172,26 @@ export function Work(_props: WorkProps) {
                     </div>
                   ) : (
                     <div className="work-media work-media--placeholder">
-                      <span className="work-media__placeholder-label">Preview coming soon</span>
+                      <span className="work-media__placeholder-label mono">Preview coming soon</span>
                     </div>
                   )}
 
                   <div className="work-build-card__body">
                     <div className="work-card-meta">
-                      <span className="work-card-meta__cat">
+                      <span className="work-card-meta__cat mono">
                         {item.num} · {item.category}
                       </span>
-                      {item.badge && <span className="work-badge">{item.badge}</span>}
+                      {item.badge && <span className="work-badge mono">{item.badge}</span>}
                     </div>
 
-                    <h4 className="work-build-card__title">{item.title}</h4>
-                    <p className="work-build-card__desc">{item.description}</p>
+                    <h4 className="work-card-title">{item.title}</h4>
+                    <p className="work-card-desc">{item.description}</p>
                   </div>
 
                   <div className="work-card-foot">
                     <div className="work-chips-row">
                       {item.chips.map((ch) => (
-                        <span key={ch} className="work-chip">
+                        <span key={ch} className="work-chip mono">
                           {ch}
                         </span>
                       ))}
@@ -200,11 +219,12 @@ export function Work(_props: WorkProps) {
           </div>
         </div>
 
-        {/* 02B — Analytics Case Studies */}
+        {/* 02.2 — Analytics Case Studies */}
         <div id={casesSub.id} className="work-subsection work-subsection--spaced">
           <div className="work-subhead work-reveal">
-            <h3 className="work-subhead__title">
-              <span className="is-red">{casesSub.num}</span> — {casesSub.title}
+            <h3 className="work-subhead__row">
+              <span className="work-subhead__pill mono">{casesSub.num}</span>
+              <span className="work-subhead__title">{casesSub.title}</span>
             </h3>
             <p className="work-subhead__lead">{casesSub.lead}</p>
           </div>
@@ -213,6 +233,7 @@ export function Work(_props: WorkProps) {
             {featuredCases.map((item, idx) => {
               const flip = idx % 2 === 1;
               const hook = CASE_HOOKS[item.title] || '';
+              const isSaas = item.mockType === 'gauge';
               return (
                 <article
                   key={item.title}
@@ -220,29 +241,29 @@ export function Work(_props: WorkProps) {
                 >
                   <div className="work-case-card__text">
                     <div className="work-card-meta">
-                      <span className="work-card-meta__cat">
+                      <span className="work-card-meta__cat mono">
                         {item.num} · {item.category}
                       </span>
                     </div>
 
-                    <h4 className="work-case-card__title">{item.title}</h4>
+                    <h4 className="work-card-title">{item.title}</h4>
                     {hook && <p className="work-case-card__hook">{hook}</p>}
 
                     <div className="work-diag-grid">
                       <div className="work-diag-cell">
-                        <span className="work-diag-label">THE QUESTION</span>
+                        <span className="work-diag-label mono">THE QUESTION</span>
                         <p className="work-diag-val">{renderBoldMetrics(item.question)}</p>
                       </div>
                       <div className="work-diag-cell">
-                        <span className="work-diag-label">WHAT I FOUND</span>
+                        <span className="work-diag-label mono">WHAT I FOUND</span>
                         <p className="work-diag-val">{renderBoldMetrics(item.found)}</p>
                       </div>
                       <div className="work-diag-cell">
-                        <span className="work-diag-label">ROOT CAUSE</span>
+                        <span className="work-diag-label mono">ROOT CAUSE</span>
                         <p className="work-diag-val">{renderBoldMetrics(item.rootCause)}</p>
                       </div>
                       <div className="work-diag-cell">
-                        <span className="work-diag-label">RECOMMENDATION</span>
+                        <span className="work-diag-label mono">RECOMMENDATION</span>
                         <p className="work-diag-val">{renderBoldMetrics(item.recommendation)}</p>
                       </div>
                     </div>
@@ -250,7 +271,7 @@ export function Work(_props: WorkProps) {
                     <div className="work-card-foot">
                       <div className="work-chips-row">
                         {item.chips.map((ch) => (
-                          <span key={ch} className="work-chip">
+                          <span key={ch} className="work-chip mono">
                             {ch}
                           </span>
                         ))}
@@ -268,7 +289,9 @@ export function Work(_props: WorkProps) {
                   </div>
 
                   <div className="work-case-card__visual">
-                    <div className="work-media work-media--shot">
+                    <div
+                      className={`work-media work-media--shot ${isSaas ? 'work-media--saas' : 'work-media--ecom'}`}
+                    >
                       <img
                         src={item.image}
                         alt={item.imageAlt || item.title}
@@ -284,13 +307,13 @@ export function Work(_props: WorkProps) {
             {internshipCase && (
               <article className="work-intern-card work-reveal">
                 <div className="work-intern-card__head">
-                  <div>
+                  <div className="work-intern-card__intro">
                     <div className="work-card-meta">
-                      <span className="work-card-meta__cat">
+                      <span className="work-card-meta__cat mono">
                         {internshipCase.num} · {internshipCase.category}
                       </span>
                     </div>
-                    <h4 className="work-intern-card__title">Internship case studies</h4>
+                    <h4 className="work-card-title">Internship case studies</h4>
                     <p className="work-intern-card__lead">
                       Four Python case studies audited for data leakage with business recommendations — awarded Manager Letter of Recommendation.
                     </p>
@@ -317,7 +340,7 @@ export function Work(_props: WorkProps) {
                       data-cursor="Open"
                     >
                       <span className="work-intern-tile__title">{tile.title}</span>
-                      <span className="work-intern-tile__meta">{tile.dataset}</span>
+                      <span className="work-intern-tile__meta mono">{tile.dataset}</span>
                       <span className="work-intern-tile__link">GitHub ↗</span>
                     </a>
                   ))}

@@ -129,30 +129,30 @@ export const WORK: {
   subSections: [
     {
       id: 'work-builds',
-      num: '02A',
+      num: '02.1',
       title: 'AI & Product Builds',
       lead: "I don't only analyse data. I build tools that make analysis faster and harder to get wrong.",
     },
     {
       id: 'work-cases',
-      num: '02B',
+      num: '02.2',
       title: 'Analytics Case Studies',
-      lead: 'Root-cause diagnostics across multi-table revenue, churn, funnel, and margin datasets.',
+      lead: 'Root-cause diagnostics across multi-table revenue, churn, funnel and margin datasets.',
     },
   ],
   builds: [
     {
       subSection: 'builds',
       num: '01',
-      category: 'Automated Analytics Platform · Flagship',
+      category: 'Flagship · Automated Analytics Platform',
       title: 'InsightQ — Automated Analytics Platform',
       description:
-        'Browser-based analytics platform: CSV/Excel upload to dashboards, RFM segments, forecasts, confidence-scored recommendations, and executive PDF reports via in-browser Python (Pyodide) and SQL workbenches—all client-side. Includes built-in identifier, small-sample, confounding, and claim-validation safeguards, verified against independent Python reference calculations on 3 datasets (20K–138K rows).',
+        'Upload CSV or Excel files for automated dashboards, RFM segments, forecasts, confidence-scored recommendations, and executive PDFs using in-browser Python and SQL. Verified against independent Python calculations across three datasets (20K–138K rows).',
       chips: ['React', 'TypeScript', 'Pyodide', 'SQL'],
       url: 'https://insightq-nu.vercel.app/',
       linkLabel: 'Open live demo ↗',
       image: './projects/insightq.webp',
-      imageAlt: 'InsightQ Automated Analytics Platform browser interface showing dataset upload and sample e-commerce datasets',
+      imageAlt: 'InsightQ Executive Dashboard showing Retail Sales KPIs, confidence recommendations, and 99/100 data trust score',
       mockType: 'chat',
     },
     {
@@ -161,7 +161,7 @@ export const WORK: {
       category: 'Customer Intelligence Dashboard',
       title: 'Velora Hub — Customer Intelligence Dashboard',
       description:
-        'A browser-based customer intelligence dashboard featuring Executive Workflows (Overview, Customers, Segments, Investigator, Actions, Reports) and Systems & Governance views (Analytics, Predictions, Alerts, Journeys). Lets users upload spreadsheets up to 100K rows or explore curated datasets—IBM Telco Customer Churn (7,043 records), UCI Online Retail II (1,067,371 records), and UCI Bank Marketing (41,188 records)—with plain-English business questions.',
+        'Customer intelligence dashboard featuring Executive Workflows (Overview, Customers, Segments, Investigator, Actions, Reports) and Governance views (Analytics, Predictions, Alerts, Journeys). Supports CSV, XLSX, TSV, and JSON uploads up to 100K rows plus sample datasets.',
       chips: ['CSV / XLSX Upload', 'Segments & Churn', 'Investigator', 'Sample Datasets'],
       url: 'https://velora-hub-dashboard.vercel.app/',
       linkLabel: 'Open live dashboard ↗',
@@ -176,8 +176,8 @@ export const WORK: {
       badge: 'Final-year project · mentor approved',
       title: 'ClickFix — Home Services Platform',
       description:
-        'My final-year capstone: a home-services booking platform, designed, built and documented end to end, then reviewed and approved by my mentor. It shows I can take an idea from requirements to a working product. The live site includes city search (Delhi, Mumbai, Bangalore, Hyderabad), service category filters, duration and pricing cards with verified-only filtering, and a six-step booking workflow.',
-      chips: ['Service Marketplace', 'City Search', 'Category Filters', 'Booking Flow'],
+        'Final-year capstone home-services booking platform designed, built, and documented end to end, then approved by my mentor. Features service category filters, verified-only listings, duration and ₹ pricing cards, and booking actions.',
+      chips: ['Service Marketplace', 'Category Filters', 'Pricing Cards', 'Booking Flow'],
       url: 'https://clickfix-home-services.vercel.app/index.html#services',
       linkLabel: 'Open live project ↗',
       image: './projects/clickfix.webp',
@@ -187,10 +187,10 @@ export const WORK: {
     {
       subSection: 'builds',
       num: '04',
-      category: 'Natural-Language-to-SQL Engine',
+      category: 'Coming Soon · NL-to-SQL Engine',
       title: 'SQL Weaver — Natural-Language-to-SQL Engine',
       description:
-        'Ask a question in plain English; get a SQL query, its results and the logic behind them, for any dataset you upload. Built for correct, verifiable answers, not plausible-looking ones.',
+        'Ask a question in plain English; get a SQL query, its results and the logic behind them, for any dataset you upload. Verified answers over plausible guesses.',
       chips: ['NL-to-SQL', 'Query Results', 'Logic Breakdown', 'Dataset Upload'],
       url: SQL_WEAVER_URL,
       linkLabel: 'Open live project ↗',
@@ -201,39 +201,39 @@ export const WORK: {
   caseStudies: [
     {
       num: '01',
-      category: 'Commercial & Margin BI · Flagship',
-      title: 'E-Commerce Revenue Decline & Profitability',
-      question: 'What caused the 12% 2025 revenue drop ($0.81M to $0.71M) and 13% profit fall ($289K to $252K)?',
-      found:
-        'Across 7 relational tables (20K customers, 33.6K orders, 120K sessions, 761K events): active buyers fell 14.1% and orders fell 15.5% while AOV rose (~$141 to ~$146); 20% discounts yielded 19.4% margin vs 35.5% at 0%.',
-      rootCause:
-        'Volume loss in active buyers across all categories and pre-checkout cart friction drove decline—not pricing—while blanket 20% discounting cut margins.',
-      recommendation:
-        'Shift spend from blanket discounting toward lapsed-buyer reactivation and checkout friction fixes.',
-      chips: ['Python', 'Power BI', 'Power Query', 'MySQL'],
-      url: 'https://github.com/Muskanchy431/ecommerce-revenue-decline-profitability',
-      linkLabel: 'View on GitHub ↗',
-      image: './case-studies/ecommerce-root-cause.png',
-      imageAlt: 'E-Commerce Revenue Decline Power BI Root Cause Analysis dashboard screenshot',
-      mockType: 'heatmap',
-    },
-    {
-      num: '02',
       category: 'Product & SaaS Analytics · Flagship',
       title: 'Product Analytics & SaaS Growth Analysis',
-      question: 'Where do users drop off, leak revenue, and churn across the SaaS lifecycle?',
+      question: 'Where do users drop in onboarding, payments fail or pend, and churn concentrate?',
       found:
-        'Across 100K user records and $14.27M net SaaS revenue: 20.4% onboarding drop-off, $1.27M in failed/pending payments, and 4.5x higher churn for users with 3+ support tickets (34.64% vs 7.65% at 0 tickets).',
+        '20.43% drop from dashboard to project creation; $1.27M in failed/pending payments; users with 3+ tickets show 34.64% churn vs 7.65% at 0 tickets (4.5x).',
       rootCause:
-        'Activation stalls between dashboard entry and project creation, while unresolved ticket clusters signal churn well before billing fails.',
+        'Largest event-reach gap sits at Dashboard to Project (20,029 users), while technical, login, and billing tickets (60.98%) cluster ahead of snapshot churn.',
       recommendation:
-        'Streamline first-project onboarding, automate recovery on $1.27M pending/failed payments, and route 2+ ticket accounts to proactive support.',
+        'Test a guided first-project checklist, inspect retry outcomes on failed/pending transactions and 75 unpaid accounts, and escalate at the second ticket.',
       chips: ['SQL', 'Python', 'Power BI', 'DuckDB'],
       url: 'https://github.com/Muskanchy431/product-analytics-and-saas-growth',
       linkLabel: 'View on GitHub ↗',
       image: './case-studies/saas-overview.png',
       imageAlt: 'Product Analytics and SaaS Growth Power BI Executive Overview dashboard screenshot',
       mockType: 'gauge',
+    },
+    {
+      num: '02',
+      category: 'Commercial & Margin BI · Flagship',
+      title: 'E-Commerce Revenue Decline & Profitability',
+      question: 'What drove 2025 revenue from $0.81M to $0.71M (−12%) and profit from $289K to $252K (−13%)?',
+      found:
+        'Active buyers fell 14.14% and orders fell 15.52%, while AOV rose ($141 to $146); 20% discounts yielded 19.43% margin vs 35.53% at 0%.',
+      rootCause:
+        'Volume loss in active buyers spanned all categories alongside cart-to-checkout drop-off (55.09% of cart sessions reached checkout); deeper discounts cut margins.',
+      recommendation:
+        'Focus win-back campaigns on lapsed 2024 and one-time buyers, streamline cart-to-checkout flow, and re-evaluate blanket 15%–20% discount tiers.',
+      chips: ['Python', 'Power BI', 'Power Query', 'MySQL'],
+      url: 'https://github.com/Muskanchy431/ecommerce-revenue-decline-profitability',
+      linkLabel: 'View on GitHub ↗',
+      image: './case-studies/ecommerce-root-cause.png',
+      imageAlt: 'E-Commerce Revenue Decline Power BI Root Cause Analysis dashboard screenshot',
+      mockType: 'heatmap',
     },
     {
       num: '03',

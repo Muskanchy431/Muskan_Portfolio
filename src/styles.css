@@ -152,7 +152,7 @@ button {
 .scene--work {
   height: auto;
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--paper);
   padding: 96px 5vw;
 }
 .scene--journey { height: 240vh; }
@@ -771,7 +771,7 @@ button {
 .work-container {
   width: 100%;
   max-width: 1200px;
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .work-reveal {
@@ -799,7 +799,8 @@ button {
 
 .work-eyebrow {
   margin-bottom: 16px;
-  font-size: 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
 }
 
 .work-heading {
@@ -819,8 +820,27 @@ button {
   margin-bottom: 32px;
 }
 
+.work-subhead__row {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.work-subhead__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #cc0000;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 .work-subhead__title {
-  margin: 0 0 8px;
   font-family: var(--font-display);
   font-size: clamp(28px, 3vw, 44px);
   line-height: 1;
@@ -829,7 +849,7 @@ button {
 }
 
 .work-subhead__lead {
-  margin: 0;
+  margin: 16px 0 0;
   font-size: 16px;
   line-height: 1.55;
   color: #3a3a3a;
@@ -863,12 +883,12 @@ button {
 .work-case-card:hover,
 .work-intern-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(212, 0, 0, 0.42);
+  border-color: #cc0000;
   box-shadow: 0 16px 40px rgba(13, 13, 13, 0.08);
 }
 
 .work-build-card--dashed {
-  border: 2px dashed rgba(212, 0, 0, 0.42);
+  border: 2px dashed rgba(204, 0, 0, 0.45);
   background: #fffafa;
 }
 
@@ -884,9 +904,16 @@ button {
 
 .work-media--shot {
   margin-bottom: 0;
-  height: auto;
+  width: 100%;
   aspect-ratio: 16 / 10;
-  background: #ffffff;
+}
+
+.work-media--saas {
+  background: #0a2558;
+}
+
+.work-media--ecom {
+  background: #e9f2f2;
 }
 
 .work-media--placeholder {
@@ -898,10 +925,8 @@ button {
 }
 
 .work-media__placeholder-label {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   color: var(--mute);
   padding: 8px 16px;
   border-radius: 999px;
@@ -938,36 +963,34 @@ button {
 }
 
 .work-card-meta__cat {
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--mute);
+  letter-spacing: 0.08em;
+  color: #c20000;
+  font-weight: 700;
 }
 
 .work-badge {
   display: inline-block;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(212, 0, 0, 0.09);
+  background: rgba(204, 0, 0, 0.09);
   color: #b80000;
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   font-weight: 700;
 }
 
-.work-build-card__title,
-.work-case-card__title,
-.work-intern-card__title {
+.work-card-title {
   margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.2vw, 34px);
+  font-size: clamp(26px, 2.6vw, 36px);
   line-height: 1.02;
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.work-build-card__desc {
+.work-card-desc {
   margin: 0 0 24px;
   font-size: 16px;
   line-height: 1.55;
@@ -994,8 +1017,8 @@ button {
   border: 1px solid rgba(13, 13, 13, 0.14);
   background: #f7f7f8;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
 }
 
 .work-cta {
@@ -1026,7 +1049,7 @@ button {
   background: #f3f3f4;
 }
 
-/* 02B Case Studies */
+/* 02.2 Case Studies */
 .work-cases-stack {
   display: flex;
   flex-direction: column;
@@ -1035,36 +1058,34 @@ button {
 
 .work-case-card {
   display: grid;
-  grid-template-columns: 5fr 7fr;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 32px;
   align-items: stretch;
   padding: 32px;
 }
 
-.work-case-card--flip {
-  grid-template-columns: 7fr 5fr;
-}
-
-.work-case-card--flip .work-case-card__visual {
-  order: -1;
-}
-
 .work-case-card__text {
+  grid-column: span 5;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .work-case-card__visual {
+  grid-column: span 7;
   display: flex;
   align-items: center;
   min-width: 0;
 }
 
+.work-case-card--flip .work-case-card__visual {
+  order: -1;
+}
+
 .work-case-card__hook {
   margin: 0 0 24px;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #2b2b2b;
   max-width: 62ch;
 }
@@ -1072,7 +1093,7 @@ button {
 .work-diag-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 24px;
   margin-bottom: 24px;
 }
 
@@ -1085,18 +1106,17 @@ button {
 
 .work-diag-label {
   display: block;
-  margin-bottom: 8px;
-  font-family: var(--font-mono);
-  font-size: 14px;
+  margin-bottom: 16px;
+  font-size: 12px;
   font-weight: 700;
-  color: #b80000;
-  letter-spacing: 0.03em;
+  color: #c20000;
+  letter-spacing: 0.08em;
 }
 
 .work-diag-val {
   margin: 0;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #1f1f1f;
   max-width: 62ch;
 }
@@ -1121,7 +1141,7 @@ button {
 .work-intern-card__lead {
   margin: 0;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #2b2b2b;
   max-width: 62ch;
 }
@@ -1146,7 +1166,7 @@ button {
 
 .work-intern-tile:hover {
   transform: translateY(-4px);
-  border-color: rgba(204, 0, 0, 0.45);
+  border-color: #cc0000;
 }
 
 .work-intern-tile__title {
@@ -1157,8 +1177,8 @@ button {
 }
 
 .work-intern-tile__meta {
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   color: var(--mute);
 }
 
@@ -1807,14 +1827,20 @@ button {
 }
 
 @media (max-width: 1024px) {
-  .work-case-card,
-  .work-case-card--flip {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .work-case-card__text,
+  .work-case-card__visual {
+    grid-column: span 12;
   }
 
   .work-case-card--flip .work-case-card__visual {
     order: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .work-builds-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
@@ -1950,20 +1976,10 @@ button {
     padding: 96px 24px 96px;
   }
 
-  .work-builds-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
   .work-case-card,
   .work-case-card--flip {
-    grid-template-columns: 1fr;
     gap: 24px;
     padding: 24px;
-  }
-
-  .work-case-card--flip .work-case-card__visual {
-    order: 0;
   }
 
   .work-diag-grid {
@@ -1972,10 +1988,10 @@ button {
   }
 
   .work-diag-val {
-    font-size: 14px;
+    font-size: 15px;
   }
 
-  .work-build-card__desc,
+  .work-card-desc,
   .work-subhead__lead,
   .work-case-card__hook,
   .work-intern-card__lead {
